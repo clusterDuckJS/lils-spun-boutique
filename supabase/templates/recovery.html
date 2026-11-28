@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Your Password &bull; Lils Spun Boutique</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAF7F2;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#252438;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7F2;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFFFF;border:1px solid #EAE4DF;border-radius:16px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td align="center" style="background-color:#111B49;padding:32px 24px;border-bottom:3px solid #D8C4A5;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;letter-spacing:0.22em;color:#FAF7F2;font-weight:600;text-transform:uppercase;">
+                LILS SPUN
+              </p>
+              <p style="margin:6px 0 0;font-size:10px;letter-spacing:0.35em;color:#D8C4A5;text-transform:uppercase;">
+                Boutique
+              </p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:36px 32px 28px;">
+              <p style="margin:0 0 12px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#B77C88;font-weight:600;">
+                Patron Security
+              </p>
+              <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.3;color:#111B49;font-weight:500;">
+                Reset your password
+              </h1>
+              <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#252438;">
+                We received a request to reset the password for your <strong>Lils Spun Boutique</strong> account (<strong>{{ .Email }}</strong>). Click the button below to choose a new password.
+              </p>
+
+              <!-- CTA Button -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0;">
+                <tr>
+                  <td align="center" style="border-radius:10px;background-color:#111B49;">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 30px;font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#D8C4A5;text-decoration:none;border-radius:10px;">
+                      Reset Password
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#77717B;">
+                If the button above does not work, copy and paste this link into your browser:
+              </p>
+              <p style="margin:0 0 24px;font-size:11px;line-height:1.5;word-break:break-all;color:#111B49;">
+                <a href="{{ .ConfirmationURL }}" style="color:#111B49;text-decoration:underline;">{{ .ConfirmationURL }}</a>
+              </p>
+
+              <hr style="border:none;border-top:1px solid #F3EFEB;margin:24px 0;" />
+
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#77717B;">
+                If you did not request a password reset for <strong>Lils Spun Boutique</strong>, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="background-color:#FCFAF7;padding:20px 24px;border-top:1px solid #F3EFEB;">
+              <p style="margin:0 0 4px;font-size:12px;color:#111B49;font-weight:600;">
+                Lils Spun Boutique
+              </p>
+              <p style="margin:0;font-size:11px;color:#77717B;">
+                Curated Indian Ethnic Wear &bull; <a href="https://lilsspunboutique.in" style="color:#B77C88;text-decoration:none;">lilsspunboutique.in</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,51 @@
+project_id = "lils_spun"
+
+[auth]
+enabled = true
+site_url = "https://lilsspunboutique.in"
+additional_redirect_urls = [
+  "https://lilsspunboutique.in/**",
+  "https://www.lilsspunboutique.in/**",
+  "http://localhost:5173/**",
+  "http://127.0.0.1:5173/**"
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+minimum_password_length = 6
+password_requirements = ""
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.mfa.phone]
+enroll_enabled = false
+verify_enabled = false
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = false
+max_frequency = "1m0s"
+otp_length = 8
+otp_expiry = 3600
+
+# Note: Custom email templates require a Custom SMTP provider (or paid plan) on Supabase.
+# Once Custom SMTP is configured in [auth.email.smtp] (or Supabase Dashboard -> Auth -> SMTP Settings),
+# uncomment the template blocks below and run `npx supabase config push --yes`.
+#
+# [auth.email.template.confirmation]
+# subject = "Confirm your Lils Spun Boutique account"
+# content_path = "./supabase/templates/confirmation.html"
+#
+# [auth.email.template.recovery]
+# subject = "Reset your Lils Spun Boutique password"
+# content_path = "./supabase/templates/recovery.html"

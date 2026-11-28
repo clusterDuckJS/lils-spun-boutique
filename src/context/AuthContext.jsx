@@ -111,6 +111,11 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  const getAuthCallbackUrl = () => {
+    if (typeof window === 'undefined') return undefined;
+    return `${window.location.origin}/auth-callback.html`;
+  };
+
   // 1. Sign Up
   const signUp = useCallback(async ({ email, password, fullName, phone }) => {
     if (!isSupabaseConfigured || !supabase) {
@@ -135,6 +140,7 @@ export function AuthProvider({ children }) {
         email: email.trim().toLowerCase(),
         password,
         options: {
+          emailRedirectTo: getAuthCallbackUrl(),
           data: {
             full_name: fullName?.trim(),
             phone: phone?.trim() || ''
@@ -144,6 +150,14 @@ export function AuthProvider({ children }) {
 
       if (error) {
         return { success: false, error: error.message };
+      }
+
+      // Supabase returns an obfuscated user with empty identities if the email is already registered
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return {
+          success: false,
+          error: 'An account with this email address already exists. Please sign in or reset your password.'
+        };
       }
 
       const hasSession = Boolean(data.session);
@@ -161,6 +175,30 @@ export function AuthProvider({ children }) {
       };
     } catch (err) {
       return { success: false, error: err.message || 'An unexpected sign up error occurred' };
+    }
+  }, []);
+
+  // 1b. Resend Sign Up Confirmation Email
+  const resendConfirmation = useCallback(async (email) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { success: true, simulated: true };
+    }
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase(),
+        options: {
+          emailRedirectTo: getAuthCallbackUrl()
+        }
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.message || 'Failed to resend confirmation email.' };
     }
   }, []);
 
@@ -251,7 +289,7 @@ export function AuthProvider({ children }) {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: `${window.location.origin}/#/account`
+        redirectTo: getAuthCallbackUrl()
       });
 
       if (error) {
@@ -333,6 +371,7 @@ export function AuthProvider({ children }) {
     loading,
     isAuthenticated: Boolean(user),
     signUp,
+    resendConfirmation,
     signIn,
     signInDemo,
     signOut,

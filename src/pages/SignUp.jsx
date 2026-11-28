@@ -6,7 +6,7 @@ import { useToast } from '../context/ToastContext';
 import Breadcrumbs from '../components/Breadcrumbs';
 
 export default function SignUp() {
-  const { signUp, isAuthenticated } = useAuth();
+  const { signUp, resendConfirmation, isAuthenticated } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -25,6 +25,36 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isSuccessConfirmation, setIsSuccessConfirmation] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  React.useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const handleResendConfirmation = async () => {
+    if (isResending || resendCooldown > 0) return;
+    setIsResending(true);
+    const result = await resendConfirmation(formData.email);
+    setIsResending(false);
+
+    if (result.success) {
+      setResendCooldown(60);
+      addToast({
+        title: 'Confirmation Sent',
+        message: `A new confirmation email has been sent to ${formData.email}.`,
+        type: 'info'
+      });
+    } else {
+      addToast({
+        title: 'Could Not Resend',
+        message: result.error || 'Please wait a moment before requesting another email.',
+        type: 'error'
+      });
+    }
+  };
 
   // If already logged in, redirect
   React.useEffect(() => {
@@ -120,13 +150,33 @@ export default function SignUp() {
               </ul>
             </div>
 
-            <Link
-              to="/login"
-              className="w-full py-3 px-4 bg-brand-navy text-brand-champagne hover:bg-brand-navy-light rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2"
-            >
-              <span>Return to Sign In</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handleResendConfirmation}
+                disabled={isResending || resendCooldown > 0}
+                className="w-full py-2.5 px-4 border border-brand-border text-brand-navy hover:bg-brand-ivory rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isResending ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : resendCooldown > 0 ? (
+                  <span>Resend Email ({resendCooldown}s)</span>
+                ) : (
+                  <span>Resend Confirmation Email</span>
+                )}
+              </button>
+
+              <Link
+                to="/login"
+                className="w-full py-3 px-4 bg-brand-navy text-brand-champagne hover:bg-brand-navy-light rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2"
+              >
+                <span>Return to Sign In</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
