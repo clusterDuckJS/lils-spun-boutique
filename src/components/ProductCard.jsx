@@ -57,16 +57,19 @@ export default function ProductCard({ product, onQuickView }) {
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Product Image Area */}
-      <Link to={`/products/${product.slug}`} className="relative block overflow-hidden aspect-[3/4] bg-brand-ivory-muted">
-        <ImageWithFallback
-          src={displayImage}
-          alt={product.name}
-          aspectRatio="aspect-[3/4]"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
+      <div className="relative overflow-hidden aspect-[3/4] bg-brand-ivory-muted isolate">
+        <Link to={`/products/${product.slug}`} className="relative z-0 block w-full h-full">
+          <ImageWithFallback
+            src={displayImage}
+            alt={product.name}
+            aspectRatio="aspect-[3/4]"
+            className="w-full h-full"
+            imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        </Link>
 
         {/* Badges Overlay */}
-        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1.5 items-start">
+        <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5 items-start pointer-events-none">
           {product.newArrival && (
             <span className="bg-brand-navy/90 backdrop-blur-sm text-brand-ivory text-[10px] tracking-widest uppercase font-medium px-2 py-0.5 rounded shadow-soft">
               New Arrival
@@ -84,17 +87,17 @@ export default function ProductCard({ product, onQuickView }) {
           type="button"
           onClick={handleToggleWishlist}
           aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-          className={`absolute top-2.5 right-2.5 z-10 p-2 rounded-full backdrop-blur-md transition-all shadow-soft ${
+          className={`absolute top-2.5 right-2.5 z-20 p-2 rounded-full bg-white transition-colors shadow-soft ${
             isSaved
-              ? 'bg-white text-brand-rose'
-              : 'bg-white/80 text-brand-navy hover:bg-white hover:text-brand-rose'
+              ? 'text-brand-rose'
+              : 'text-brand-navy hover:text-brand-rose'
           }`}
         >
-          <Heart className={`w-4 h-4 transition-transform ${isSaved ? 'fill-brand-rose scale-110' : 'group-hover/btn:scale-110'}`} />
+          <Heart className={`w-4 h-4 transition-transform ${isSaved ? 'fill-brand-rose scale-110' : ''}`} />
         </button>
 
         {/* Quick Action Overlay (Desktop Hover) */}
-        <div className="absolute inset-x-2.5 bottom-2.5 z-10 hidden sm:flex items-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        <div className="absolute inset-x-2.5 bottom-2.5 z-20 hidden sm:flex items-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           <button
             type="button"
             onClick={handleQuickAdd}
@@ -113,7 +116,7 @@ export default function ProductCard({ product, onQuickView }) {
             <Eye className="w-4 h-4" />
           </button>
         </div>
-      </Link>
+      </div>
 
       {/* Product Details Section */}
       <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
@@ -163,7 +166,7 @@ export default function ProductCard({ product, onQuickView }) {
               {product.colours.slice(0, 3).map((col, idx) => (
                 <span
                   key={idx}
-                  className="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0"
+                  className="w-3.5 h-3.5 rounded-full border border-white shadow-sm shrink-0"
                   style={{ backgroundColor: col.hex }}
                 />
               ))}

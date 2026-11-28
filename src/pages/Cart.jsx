@@ -12,7 +12,7 @@ export default function Cart() {
   const hasPaidShippingTier = flatShippingRate > 0 && freeShippingThreshold > 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 sm:pb-20">
       <Breadcrumbs items={[{ label: 'Shopping Bag' }]} />
 
       <div className="mb-8 pb-4 border-b border-brand-border/60 flex items-baseline justify-between">

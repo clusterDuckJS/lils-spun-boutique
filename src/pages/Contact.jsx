@@ -208,7 +208,10 @@ export default function Contact() {
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+                    }}
                     placeholder="e.g. Maya Nair"
                     className="w-full bg-brand-ivory/60 border border-brand-border rounded-xl p-3 text-xs text-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
                   />
@@ -220,7 +223,10 @@ export default function Contact() {
                   <input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                    }}
                     placeholder="e.g. maya@example.com"
                     className="w-full bg-brand-ivory/60 border border-brand-border rounded-xl p-3 text-xs text-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
                   />
@@ -260,7 +266,10 @@ export default function Contact() {
                 <textarea
                   rows="4"
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, message: e.target.value });
+                    if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
+                  }}
                   placeholder="Tell us about the occasion you are preparing for or the garment you wish to know more about..."
                   className="w-full bg-brand-ivory/60 border border-brand-border rounded-xl p-3 text-xs text-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
                 />

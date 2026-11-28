@@ -28,23 +28,23 @@ export default function About() {
       {/* Visual Showcase: Real Flagship Boutique & Editorial */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-12">
         <div className="lg:col-span-7">
-          <div className="relative rounded-3xl overflow-hidden shadow-elevated border-4 border-white aspect-[16/10]">
+          <div className="relative rounded-3xl overflow-hidden shadow-elevated border-4 border-white aspect-[4/3] sm:aspect-[16/10]">
             <ImageWithFallback
               src={`${import.meta.env.BASE_URL}images/storefront.jpg`}
               alt="Lils Spun Boutique Flagship Storefront"
-              aspectRatio="aspect-full"
+              aspectRatio="aspect-[4/3] sm:aspect-[16/10]"
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-5 h-5 text-brand-champagne shrink-0" />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/85 via-brand-navy/20 to-transparent pointer-events-none" />
+            <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 text-white flex flex-wrap items-center justify-between gap-2.5 z-10">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+                <MapPin className="w-5 h-5 text-brand-champagne shrink-0 mt-0.5 sm:mt-0" />
                 <div>
-                  <h3 className="font-serif text-base text-brand-ivory font-medium">Flagship Studio & Atelier</h3>
-                  <p className="text-xs text-brand-champagne/90">Sree Ram Ganesh Arcade, Residency Road, Asramam, Kollam, Kerala - 691002</p>
+                  <h3 className="font-serif text-sm sm:text-base text-brand-ivory font-medium">Flagship Studio & Atelier</h3>
+                  <p className="text-[11px] sm:text-xs text-brand-champagne/90 leading-snug">Sree Ram Ganesh Arcade, Residency Road, Asramam, Kollam, Kerala - 691002</p>
                 </div>
               </div>
-              <span className="text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-brand-champagne text-brand-navy font-bold">
+              <span className="text-[10px] sm:text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-brand-champagne text-brand-navy font-bold shrink-0 whitespace-nowrap">
                 Flagship Boutique
               </span>
             </div>

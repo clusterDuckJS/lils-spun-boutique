@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const DEFAULT_FALLBACK = '/images/products/rose-pink-kanjivaram-saree.jpg';
 
@@ -17,27 +17,42 @@ export default function ImageWithFallback({
   src,
   alt = '',
   className = '',
+  imgClassName = '',
   fallbackSrc = DEFAULT_FALLBACK,
   aspectRatio = 'aspect-[3/4]',
+  loading = 'eager',
   ...props
 }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef(null);
 
   const rawSrc = hasError || !src ? fallbackSrc : src;
   const finalSrc = resolveAssetUrl(rawSrc);
 
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [finalSrc]);
+
   return (
-    <div className={`relative overflow-hidden bg-brand-ivory-muted ${aspectRatio} ${className}`}>
+    <div className={`relative overflow-hidden bg-brand-ivory-muted pointer-events-none ${aspectRatio} ${className}`}>
       {/* Skeleton / Shimmer background while loading */}
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 img-placeholder-shimmer" />
+        <div className="absolute inset-0 img-placeholder-shimmer pointer-events-none" />
       )}
 
       <img
+        ref={imgRef}
         src={finalSrc}
         alt={alt}
-        loading="lazy"
+        loading={loading}
         onLoad={() => setIsLoaded(true)}
         onError={() => {
           if (!hasError) {
@@ -45,9 +60,7 @@ export default function ImageWithFallback({
             setIsLoaded(true);
           }
         }}
-        className={`w-full h-full object-cover transition-opacity duration-500 ${
-          isLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`w-full h-full object-cover pointer-events-none select-none ${imgClassName}`}
         {...props}
       />
     </div>

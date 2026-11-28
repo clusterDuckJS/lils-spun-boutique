@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Heart, ShoppingBag, Check, ArrowRight, Star } from 'lucide-react';
 import { formatINR } from '../data/products';
-import ImageWithFallback from './ImageWithFallback';
+import ImageWithFallback, { resolveAssetUrl } from './ImageWithFallback';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 
@@ -55,7 +55,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-brand-navy/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-brand-navy/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -65,24 +65,24 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-view-title"
-        className="relative w-full max-w-3xl bg-brand-ivory rounded-2xl shadow-elevated border border-brand-border overflow-hidden z-10 max-h-[90vh] flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-3xl bg-brand-ivory rounded-2xl shadow-elevated border border-brand-border overflow-y-auto md:overflow-hidden z-10 max-h-[90dvh] flex flex-col md:flex-row"
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/80 hover:bg-white text-brand-navy shadow-soft transition-colors"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2 rounded-full bg-white/90 hover:bg-white text-brand-navy shadow-soft transition-colors"
           aria-label="Close dialog"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Product Media Column */}
-        <div className="w-full md:w-1/2 bg-brand-ivory-muted flex flex-col p-4">
-          <div className="relative aspect-[3/4] rounded-xl overflow-hidden shadow-soft">
+        <div className="w-full md:w-1/2 bg-brand-ivory-muted flex flex-col p-4 shrink-0">
+          <div className="relative aspect-[4/3] sm:aspect-[3/4] max-h-72 sm:max-h-80 md:max-h-none rounded-xl overflow-hidden shadow-soft">
             <ImageWithFallback
               src={product.images[selectedImage] || product.images[0]}
               alt={product.name}
-              aspectRatio="aspect-[3/4]"
+              aspectRatio="aspect-[4/3] sm:aspect-[3/4]"
               className="w-full h-full object-cover"
             />
           </div>
@@ -100,7 +100,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                       : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={resolveAssetUrl(img)} alt="" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -108,9 +108,9 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
         </div>
 
         {/* Product Details & Actions Column */}
-        <div className="w-full md:w-1/2 p-6 sm:p-8 overflow-y-auto flex flex-col justify-between">
+        <div className="w-full md:w-1/2 p-5 sm:p-8 md:overflow-y-auto flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-xs text-brand-muted mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-brand-muted mb-1 pr-10">
               <span className="uppercase tracking-widest text-brand-rose font-medium">
                 {product.categoryName}
               </span>

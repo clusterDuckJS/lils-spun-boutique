@@ -68,7 +68,7 @@ export default function FilterDrawer({
     <div className="fixed inset-0 z-50 flex">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-brand-navy/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-brand-navy/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />

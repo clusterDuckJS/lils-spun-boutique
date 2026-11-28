@@ -13,8 +13,9 @@ export default function CategoryCard({ category }) {
         <ImageWithFallback
           src={category.image}
           alt={category.name}
-          aspectRatio="aspect-full"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          aspectRatio="aspect-[4/5] sm:aspect-[3/4]"
+          className="w-full h-full"
+          imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
         {/* Gradient Overlay */}
@@ -25,11 +26,11 @@ export default function CategoryCard({ category }) {
           <span className="text-[10px] uppercase tracking-widest text-brand-champagne font-medium mb-1">
             {category.itemCount}
           </span>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="font-serif text-lg sm:text-xl font-medium tracking-wide group-hover:text-brand-champagne transition-colors">
               {category.name}
             </h3>
-            <div className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center transform group-hover:translate-x-1 group-hover:bg-brand-champagne group-hover:text-brand-navy transition-all">
+            <div className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 transform group-hover:translate-x-1 group-hover:bg-brand-champagne group-hover:text-brand-navy transition-all">
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>

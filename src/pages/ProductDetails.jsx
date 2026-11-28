@@ -11,7 +11,8 @@ import {
   Feather,
   Sparkles,
   ChevronRight,
-  Share2
+  Share2,
+  X
 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ImageWithFallback, { resolveAssetUrl } from '../components/ImageWithFallback';
@@ -40,6 +41,16 @@ export default function ProductDetails() {
   const [quantity, setQuantity] = useState(1);
   const [validationError, setValidationError] = useState('');
   const [activeTab, setActiveTab] = useState('details');
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isSizeGuideOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setIsSizeGuideOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isSizeGuideOpen]);
 
   // Scroll to top and reset state when slug changes
   useEffect(() => {
@@ -108,7 +119,7 @@ export default function ProductDetails() {
       {/* Breadcrumbs */}
       <Breadcrumbs
         items={[
-          { label: 'Collections', href: '/collections/sarees' },
+          { label: 'Shop', href: '/shop' },
           { label: product.categoryName, href: `/collections/${product.category}` },
           { label: product.name }
         ]}
@@ -126,7 +137,7 @@ export default function ProductDetails() {
                 <button
                   key={idx}
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`w-16 h-20 md:w-20 md:h-26 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
+                  className={`w-16 h-20 md:w-20 md:h-24 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
                     activeImageIndex === idx
                       ? 'border-brand-navy shadow-soft ring-2 ring-brand-navy/20'
                       : 'border-transparent opacity-75 hover:opacity-100'
@@ -258,12 +269,13 @@ export default function ProductDetails() {
                   <span className="text-xs uppercase tracking-luxury text-brand-muted font-semibold">
                     Size: <span className="text-brand-navy">{selectedSize}</span>
                   </span>
-                  <Link
-                    to="/pages/shipping"
-                    className="text-xs text-brand-rose hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => setIsSizeGuideOpen(true)}
+                    className="text-xs text-brand-rose hover:underline font-medium"
                   >
                     Size Guide
-                  </Link>
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -481,6 +493,68 @@ export default function ProductDetails() {
 
           <ProductGrid products={relatedProducts} columns={4} />
         </section>
+      )}
+
+      {/* Size Guide Modal */}
+      {isSizeGuideOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-brand-navy/60 backdrop-blur-sm"
+            onClick={() => setIsSizeGuideOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="size-guide-title"
+            className="relative z-10 w-full max-w-lg bg-brand-ivory rounded-2xl border border-brand-border shadow-elevated p-6 sm:p-8 max-h-[88dvh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-brand-border/60">
+              <h2 id="size-guide-title" className="font-serif text-xl sm:text-2xl text-brand-navy font-medium">
+                Boutique Size Guide
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsSizeGuideOpen(false)}
+                className="p-2 rounded-full hover:bg-white text-brand-navy transition-colors"
+                aria-label="Close size guide"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 text-xs text-brand-text/85">
+              <p className="text-brand-muted leading-relaxed">
+                All stitched garments include a generous 2-inch inner seam allowance for effortless custom fitting. Measurements below are in inches.
+              </p>
+
+              <div className="overflow-x-auto bg-white rounded-xl border border-brand-border">
+                <table className="w-full text-left border-collapse">
+                  <caption className="sr-only">Standard Indian ethnic wear garment measurements in inches</caption>
+                  <thead>
+                    <tr className="border-b border-brand-border bg-brand-ivory-muted/60 text-brand-navy">
+                      <th scope="col" className="py-2.5 px-3 font-semibold">Size</th>
+                      <th scope="col" className="py-2.5 px-3 font-semibold">Bust (in)</th>
+                      <th scope="col" className="py-2.5 px-3 font-semibold">Waist (in)</th>
+                      <th scope="col" className="py-2.5 px-3 font-semibold">Hip (in)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-brand-border/60">
+                    <tr><td className="py-2 px-3 font-medium text-brand-navy">S (36)</td><td className="py-2 px-3">36</td><td className="py-2 px-3">30</td><td className="py-2 px-3">39</td></tr>
+                    <tr><td className="py-2 px-3 font-medium text-brand-navy">M (38)</td><td className="py-2 px-3">38</td><td className="py-2 px-3">32</td><td className="py-2 px-3">41</td></tr>
+                    <tr><td className="py-2 px-3 font-medium text-brand-navy">L (40)</td><td className="py-2 px-3">40</td><td className="py-2 px-3">34</td><td className="py-2 px-3">43</td></tr>
+                    <tr><td className="py-2 px-3 font-medium text-brand-navy">XL (42)</td><td className="py-2 px-3">42</td><td className="py-2 px-3">36</td><td className="py-2 px-3">45</td></tr>
+                    <tr><td className="py-2 px-3 font-medium text-brand-navy">XXL (44)</td><td className="py-2 px-3">44</td><td className="py-2 px-3">38</td><td className="py-2 px-3">47</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="text-[11px] text-brand-muted leading-relaxed">
+                <strong>Sarees:</strong> 5.5m drape + 0.8m unstitched blouse piece. <strong>Unstitched Suits:</strong> Top 2.5m, Bottom 2.0m, Dupatta 2.3m.
+              </p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

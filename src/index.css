@@ -36,6 +36,12 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
 }
 
 /* Shimmer placeholder animation for smooth image loading */

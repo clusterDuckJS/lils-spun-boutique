@@ -178,7 +178,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
                       }}
                       className="group flex sm:flex-col items-center sm:items-start gap-3 p-2 rounded-lg bg-white border border-brand-border/60 hover:shadow-card cursor-pointer transition-all"
                     >
-                      <div className="w-14 h-18 sm:w-full sm:h-36 shrink-0 rounded overflow-hidden">
+                      <div className="w-14 h-20 sm:w-full sm:h-36 shrink-0 rounded overflow-hidden">
                         <ImageWithFallback
                           src={product.images[0]}
                           alt={product.name}

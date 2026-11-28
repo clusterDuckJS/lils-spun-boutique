@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, ShoppingBag, ShieldCheck, ArrowRight, Lock, Sparkles, MapPin, Loader2, User, CreditCard, Truck, AlertCircle } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
+import { resolveAssetUrl } from '../components/ImageWithFallback';
 import { formatINR } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { createOrder, initiatePhonePePayment } from '../services/orderService';
 
 export default function Checkout() {
-  const { items, grandTotal, subtotal, shippingFee, flatShippingRate, freeShippingThreshold, clearCart } = useCart();
+  const { items, itemCount, grandTotal, subtotal, shippingFee, flatShippingRate, freeShippingThreshold, clearCart } = useCart();
   const { isAuthenticated, profile, user, updateProfile } = useAuth();
   const navigate = useNavigate();
 
@@ -239,7 +240,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 sm:pb-20">
       <Breadcrumbs
         items={[
           { label: 'Shopping Bag', href: '/cart' },
@@ -347,7 +348,7 @@ export default function Checkout() {
                   <input
                     type="text"
                     required
-                    placeholder="Flat / House No., Apartment Name, Street / Locality"
+                    placeholder="Flat / House No., Street / Locality"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     className="w-full bg-brand-ivory/50 border border-brand-border rounded-lg p-2.5 text-xs text-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
@@ -516,15 +517,15 @@ export default function Checkout() {
         {/* Right Summary: Order items & totals (5 cols on lg) */}
         <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-brand-border shadow-soft space-y-4">
           <h2 className="font-serif text-lg font-medium text-brand-navy pb-3 border-b border-brand-border">
-            Review Bag ({items.length} garments)
+            Review Bag ({itemCount} {itemCount === 1 ? 'garment' : 'garments'})
           </h2>
 
           <div className="divide-y divide-brand-border/60 max-h-80 overflow-y-auto pr-1">
             {items.map((item) => (
-              <div key={item.id} className="py-3 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3">
+              <div key={item.id} className="py-3 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-14 rounded overflow-hidden bg-brand-ivory-muted shrink-0">
-                    <img src={item.product.images[0]} alt="" className="w-full h-full object-cover" />
+                    <img src={resolveAssetUrl(item.product.images[0])} alt="" className="w-full h-full object-cover" />
                   </div>
                   <div>
                     <h4 className="font-serif font-medium text-brand-navy line-clamp-1">{item.product.name}</h4>

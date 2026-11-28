@@ -33,10 +33,10 @@ export default function AnnouncementBar() {
 
   return (
     <div className="bg-brand-navy text-brand-ivory text-xs py-2 px-4 border-b border-brand-navy-light/40 relative z-30">
-      <div className="max-w-7xl mx-auto flex items-center justify-center text-center relative overflow-hidden h-5">
+      <div className="max-w-7xl mx-auto flex items-center justify-center text-center min-h-[1.25rem]">
         <Link
           to={current.link}
-          className="inline-flex items-center gap-2 hover:text-brand-champagne transition-all duration-500 transform tracking-wider"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 hover:text-brand-champagne transition-all duration-500 tracking-wide sm:tracking-wider leading-snug"
         >
           <Sparkles className="w-3.5 h-3.5 text-brand-champagne shrink-0" />
           <span className="font-light">{current.text}</span>

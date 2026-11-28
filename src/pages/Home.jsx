@@ -184,7 +184,7 @@ export default function Home() {
               <ImageWithFallback
                 src={occ.image}
                 alt={occ.name}
-                aspectRatio="aspect-full"
+                aspectRatio="aspect-[4/5]"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/90 via-brand-navy/30 to-transparent" />
@@ -255,25 +255,25 @@ export default function Home() {
               <ImageWithFallback
                 src={`${import.meta.env.BASE_URL}images/storefront.jpg`}
                 alt="Lils Spun Boutique Storefront"
-                aspectRatio="aspect-full"
+                aspectRatio="aspect-[4/3] sm:aspect-[16/10]"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/70 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-white z-10 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-brand-navy/20 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 sm:bottom-4 sm:left-4 sm:right-4 text-white z-10 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <MapPin className="w-4 h-4 text-brand-champagne shrink-0" />
-                  <span className="text-xs font-serif text-brand-ivory tracking-wide">
+                  <span className="text-[11px] sm:text-xs font-serif text-brand-ivory tracking-wide leading-snug">
                     Sree Ram Ganesh Arcade, Residency Road, Asramam, Kollam, Kerala - 691002
                   </span>
                 </div>
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-brand-champagne text-brand-navy font-bold">
+                <span className="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-brand-champagne text-brand-navy font-bold shrink-0 whitespace-nowrap">
                   Visit Us
                 </span>
               </div>
             </div>
 
             {/* Overlapping Detail Vignette */}
-            <div className="absolute -bottom-6 -right-4 sm:-right-6 w-36 sm:w-44 aspect-square rounded-xl overflow-hidden shadow-dropdown border-3 border-white hidden sm:block">
+            <div className="absolute -bottom-6 -right-4 sm:-right-6 w-36 sm:w-44 aspect-square rounded-xl overflow-hidden shadow-dropdown border-2 border-white hidden sm:block">
               <ImageWithFallback
                 src="/images/products/mughal-velvet-kurta-set.jpg"
                 alt="Artisan Silk Weaving Detail"
@@ -303,17 +303,17 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="pt-2 flex items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-brand-navy hover:bg-brand-navy-light text-brand-ivory rounded-full text-xs uppercase tracking-widest font-semibold shadow-card transition-all"
+                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 bg-brand-navy hover:bg-brand-navy-light text-brand-ivory rounded-full text-xs uppercase tracking-widest font-semibold shadow-card transition-all whitespace-nowrap"
               >
                 <span>Discover Our Story</span>
-                <ArrowRight className="w-4 h-4 text-brand-champagne" />
+                <ArrowRight className="w-4 h-4 text-brand-champagne shrink-0" />
               </Link>
               <Link
                 to="/contact"
-                className="text-xs uppercase tracking-widest text-brand-navy hover:text-brand-rose font-medium py-2 px-4 transition-colors"
+                className="text-xs uppercase tracking-widest text-brand-navy hover:text-brand-rose font-medium py-2 px-3 sm:px-4 transition-colors whitespace-nowrap"
               >
                 Visit Boutique
               </Link>

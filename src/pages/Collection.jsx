@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, ChevronDown, X, RotateCcw, Sparkles } from 'lucide-react';
+import { SlidersHorizontal, X, RotateCcw, Sparkles } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ProductGrid from '../components/ProductGrid';
 import FilterSidebar from '../components/FilterSidebar';
@@ -233,14 +233,13 @@ export default function Collection() {
               id="sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="appearance-none bg-white border border-brand-border rounded-lg pl-3 pr-8 py-2 text-xs font-medium text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20 cursor-pointer shadow-soft"
+              className="bg-white border border-brand-border rounded-lg px-3 py-2 text-xs font-medium text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20 cursor-pointer shadow-soft"
             >
               <option value="featured">Featured Curations</option>
               <option value="newest">Newest Arrivals</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-brand-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>

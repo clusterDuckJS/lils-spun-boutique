@@ -54,7 +54,7 @@ export default function Header() {
     <>
       <header className={`sticky top-0 z-40 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-brand-ivory/98 backdrop-blur-md shadow-soft border-b border-brand-border/80' 
+          ? 'bg-brand-ivory/95 backdrop-blur-md shadow-soft border-b border-brand-border/80' 
           : 'bg-brand-ivory border-b border-brand-border/40'
       }`}>
         <AnnouncementBar />
@@ -185,7 +185,7 @@ export default function Header() {
                 >
                   <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-brand-rose fill-brand-rose' : ''}`} />
                   {wishlistCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-rose text-white text-[10px] font-sans font-bold flex items-center justify-center">
+                    <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-rose text-white text-[10px] leading-none font-sans font-bold flex items-center justify-center border border-brand-ivory tabular-nums">
                       {wishlistCount}
                     </span>
                   )}
@@ -200,7 +200,7 @@ export default function Header() {
                 >
                   <ShoppingBag className="w-5 h-5" />
                   {itemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-brand-navy text-brand-champagne text-[10px] font-sans font-bold flex items-center justify-center border border-brand-ivory">
+                    <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-navy text-brand-champagne text-[10px] leading-none font-sans font-bold flex items-center justify-center border border-brand-ivory tabular-nums">
                       {itemCount}
                     </span>
                   )}
@@ -346,7 +346,7 @@ export default function Header() {
               >
                 <Heart className={`w-5 h-5 ${wishlistCount > 0 ? 'text-brand-rose fill-brand-rose' : ''}`} />
                 {wishlistCount > 0 && (
-                  <span className="absolute 1 top-1 right-1 w-3.5 h-3.5 rounded-full bg-brand-rose text-white text-[9px] font-sans font-bold flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-brand-rose text-white text-[9px] leading-none font-sans font-bold flex items-center justify-center border border-brand-ivory tabular-nums">
                     {wishlistCount}
                   </span>
                 )}
@@ -359,7 +359,7 @@ export default function Header() {
               >
                 <ShoppingBag className="w-5 h-5" />
                 {itemCount > 0 && (
-                  <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-brand-navy text-brand-champagne text-[9px] font-sans font-bold flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-brand-navy text-brand-champagne text-[9px] leading-none font-sans font-bold flex items-center justify-center border border-brand-ivory tabular-nums">
                     {itemCount}
                   </span>
                 )}

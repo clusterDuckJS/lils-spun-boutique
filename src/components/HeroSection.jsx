@@ -81,19 +81,19 @@ export default function HeroSection() {
                 <ImageWithFallback
                   src="/images/products/rose-pink-kanjivaram-saree.jpg"
                   alt="Lils Spun Boutique Festive Silk Collection"
-                  aspectRatio="aspect-full"
+                  aspectRatio="aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4]"
                   className="w-full h-full object-cover object-top"
                 />
 
                 {/* Subtle soft gradient scrim on bottom for readability if needed */}
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brand-navy/60 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-white text-xs z-10 flex items-center justify-between">
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brand-navy/60 to-transparent pointer-events-none" />
+                <div className="absolute bottom-4 left-4 right-4 text-white text-xs z-10 flex items-center justify-between lg:justify-end lg:gap-4">
                   <span className="font-serif italic tracking-wide text-sm text-brand-champagne">
                     Festive Silk Saree Edit
                   </span>
                   <Link
                     to="/collections/sarees"
-                    className="text-[11px] underline underline-offset-4 hover:text-brand-champagne transition-colors"
+                    className="text-[11px] underline underline-offset-4 hover:text-brand-champagne transition-colors whitespace-nowrap"
                   >
                     View Sarees
                   </Link>
@@ -101,7 +101,7 @@ export default function HeroSection() {
               </div>
 
               {/* Floating Accent Card (Signature Detail) */}
-              <div className="absolute -bottom-6 -left-6 sm:-left-8 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-dropdown border border-brand-border hidden sm:flex items-center gap-3.5 max-w-xs animate-in slide-in-from-bottom-2">
+              <div className="absolute -bottom-6 -left-6 xl:-left-8 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-dropdown border border-brand-border hidden lg:flex items-center gap-3.5 max-w-xs z-20">
                 <div className="w-10 h-10 rounded-full bg-brand-navy text-brand-champagne flex items-center justify-center shrink-0">
                   <Feather className="w-5 h-5" />
                 </div>
