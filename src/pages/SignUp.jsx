@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowRight, Sparkles, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowRight, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Breadcrumbs from '../components/Breadcrumbs';
 
 export default function SignUp() {
-  const { signUp, resendConfirmation, isAuthenticated } = useAuth();
+  const { signUp, isAuthenticated } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -24,37 +24,6 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isSuccessConfirmation, setIsSuccessConfirmation] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-
-  React.useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendCooldown]);
-
-  const handleResendConfirmation = async () => {
-    if (isResending || resendCooldown > 0) return;
-    setIsResending(true);
-    const result = await resendConfirmation(formData.email);
-    setIsResending(false);
-
-    if (result.success) {
-      setResendCooldown(60);
-      addToast({
-        title: 'Confirmation Sent',
-        message: `A new confirmation email has been sent to ${formData.email}.`,
-        type: 'info'
-      });
-    } else {
-      addToast({
-        title: 'Could Not Resend',
-        message: result.error || 'Please wait a moment before requesting another email.',
-        type: 'error'
-      });
-    }
-  };
 
   // If already logged in, redirect
   React.useEffect(() => {
@@ -104,84 +73,16 @@ export default function SignUp() {
     setIsLoading(false);
 
     if (result.success) {
-      if (result.needsConfirmation) {
-        setIsSuccessConfirmation(true);
-      } else {
-        addToast({
-          title: 'Account Created',
-          message: `Welcome to Lils Spun Boutique, ${formData.fullName.split(' ')[0]}!`,
-          type: 'info'
-        });
-        navigate(redirectPath, { replace: true });
-      }
+      addToast({
+        title: 'Account Created',
+        message: `Welcome to Lils Spun Boutique, ${formData.fullName.split(' ')[0]}!`,
+        type: 'info'
+      });
+      navigate(redirectPath, { replace: true });
     } else {
       setErrorMessage(result.error || 'Failed to create your account. Please try again.');
     }
   };
-
-  if (isSuccessConfirmation) {
-    return (
-      <div className="min-h-screen bg-brand-ivory pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Account Created' }]} />
-        </div>
-
-        <div className="max-w-md mx-auto px-4 sm:px-6 mt-8">
-          <div className="bg-white rounded-2xl border border-brand-border/80 shadow-soft p-6 sm:p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-
-            <h1 className="font-serif text-3xl text-brand-navy font-medium mb-3">
-              Verify Your Email
-            </h1>
-
-            <p className="text-xs text-brand-muted leading-relaxed mb-6">
-              A confirmation link has been sent to <strong className="text-brand-navy">{formData.email}</strong>.
-              Please check your inbox (and spam folder) and click the link to activate your boutique patron account.
-            </p>
-
-            <div className="p-4 rounded-xl bg-brand-ivory border border-brand-border/60 text-xs text-brand-text mb-6 text-left">
-              <p className="font-medium text-brand-navy mb-1">Once verified, you will enjoy:</p>
-              <ul className="list-disc list-inside space-y-1 text-brand-muted text-[11px]">
-                <li>Effortless order tracking and status updates</li>
-                <li>Express checkout with pre-saved addresses</li>
-                <li>Exclusive previews of bespoke handloom drops</li>
-              </ul>
-            </div>
-
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={handleResendConfirmation}
-                disabled={isResending || resendCooldown > 0}
-                className="w-full py-2.5 px-4 border border-brand-border text-brand-navy hover:bg-brand-ivory rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isResending ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Sending...</span>
-                  </>
-                ) : resendCooldown > 0 ? (
-                  <span>Resend Email ({resendCooldown}s)</span>
-                ) : (
-                  <span>Resend Confirmation Email</span>
-                )}
-              </button>
-
-              <Link
-                to="/login"
-                className="w-full py-3 px-4 bg-brand-navy text-brand-champagne hover:bg-brand-navy-light rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2"
-              >
-                <span>Return to Sign In</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-brand-ivory pb-20">

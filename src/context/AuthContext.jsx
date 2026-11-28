@@ -165,40 +165,17 @@ export function AuthProvider({ children }) {
         setSession(data.session);
         setUser(data.user);
         setProfile(extractProfile(data.user));
+        localStorage.removeItem(DEMO_USER_KEY);
       }
 
       return {
         success: true,
         user: data.user,
         session: data.session,
-        needsConfirmation: !hasSession && Boolean(data.user && !data.user.confirmed_at)
+        needsConfirmation: false
       };
     } catch (err) {
       return { success: false, error: err.message || 'An unexpected sign up error occurred' };
-    }
-  }, []);
-
-  // 1b. Resend Sign Up Confirmation Email
-  const resendConfirmation = useCallback(async (email) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return { success: true, simulated: true };
-    }
-
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: email.trim().toLowerCase(),
-        options: {
-          emailRedirectTo: getAuthCallbackUrl()
-        }
-      });
-
-      if (error) {
-        return { success: false, error: error.message };
-      }
-      return { success: true };
-    } catch (err) {
-      return { success: false, error: err.message || 'Failed to resend confirmation email.' };
     }
   }, []);
 
@@ -371,7 +348,6 @@ export function AuthProvider({ children }) {
     loading,
     isAuthenticated: Boolean(user),
     signUp,
-    resendConfirmation,
     signIn,
     signInDemo,
     signOut,

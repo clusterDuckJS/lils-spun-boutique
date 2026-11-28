@@ -5,8 +5,10 @@ enabled = true
 site_url = "https://lilsspunboutique.in"
 additional_redirect_urls = [
   "https://lilsspunboutique.in/**",
+  "https://lilsspunboutique.in/auth-callback.html",
   "https://www.lilsspunboutique.in/**",
   "http://localhost:5173/**",
+  "http://localhost:5173/auth-callback.html",
   "http://127.0.0.1:5173/**"
 ]
 jwt_expiry = 3600
@@ -32,7 +34,7 @@ verify_enabled = false
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-enable_confirmations = true
+enable_confirmations = false
 secure_password_change = false
 max_frequency = "1m0s"
 otp_length = 8
