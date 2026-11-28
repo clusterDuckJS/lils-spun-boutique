@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useToast } from './ToastContext';
+import { useStoreSettings } from './StoreSettingsContext';
+import { calculateShippingFee } from '../services/settingsService';
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'lils_spun_cart_v1';
 
 export function CartProvider({ children }) {
   const { addToast } = useToast();
+  const { flatShippingRate, freeShippingThreshold } = useStoreSettings();
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -88,9 +91,8 @@ export function CartProvider({ children }) {
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  // 100% Complimentary Free Shipping on all boutique orders
-  const shippingFee = 0;
-  const grandTotal = subtotal;
+  const shippingFee = calculateShippingFee(subtotal, { flatShippingRate, freeShippingThreshold });
+  const grandTotal = subtotal + shippingFee;
 
   return (
     <CartContext.Provider
@@ -103,6 +105,8 @@ export function CartProvider({ children }) {
         itemCount,
         subtotal,
         shippingFee,
+        flatShippingRate,
+        freeShippingThreshold,
         grandTotal
       }}
     >

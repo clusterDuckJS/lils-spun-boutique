@@ -1,8 +1,12 @@
 import React from 'react';
 import { Truck, Clock, ShieldCheck, Package, MapPin, Mail, Phone, CheckCircle2 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { formatINR } from '../data/products';
 
 export default function Shipping() {
+  const { flatShippingRate, freeShippingThreshold } = useStoreSettings();
+  const isAlwaysFree = flatShippingRate === 0 || freeShippingThreshold === 0;
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
       <Breadcrumbs items={[{ label: 'Shipping & Delivery Policy' }]} />
@@ -57,12 +61,20 @@ export default function Shipping() {
             <ShieldCheck className="w-5 h-5 text-brand-rose" /> 2. Transparent Shipping Rates
           </h2>
           <ul className="list-disc list-inside space-y-2 text-brand-text/80 pl-1">
-            <li>
-              <strong>Complimentary Shipping:</strong> We offer <strong>100% FREE standard delivery</strong> on all orders across India, with no minimum order value required.
-            </li>
-            <li>
-              <strong>Insured Express Handling:</strong> All boutique orders include complimentary insured transit and protective bespoke packaging at zero extra cost.
-            </li>
+            {isAlwaysFree ? (
+              <li>
+                <strong>Complimentary Shipping:</strong> We offer <strong>FREE standard delivery</strong> on all orders anywhere in India.
+              </li>
+            ) : (
+              <>
+                <li>
+                  <strong>Complimentary Shipping:</strong> We offer <strong>FREE standard delivery</strong> on all orders of <strong>{formatINR(freeShippingThreshold)} and above</strong> anywhere in India.
+                </li>
+                <li>
+                  <strong>Flat Shipping Rate:</strong> For orders below {formatINR(freeShippingThreshold)}, a nominal flat shipping fee of <strong>{formatINR(flatShippingRate)}</strong> is applied at checkout to cover insured express handling and secure transit.
+                </li>
+              </>
+            )}
             <li>
               <strong>No Hidden Charges:</strong> All prices displayed on our website are inclusive of applicable Goods and Services Tax (GST).
             </li>

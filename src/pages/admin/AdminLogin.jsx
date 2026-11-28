@@ -1,22 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ShieldCheck, Lock, Mail, Eye, EyeOff, ArrowLeft, Sparkles, CheckCircle2 } from 'lucide-react';
-import { useAdminAuth, DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from '../../context/AdminAuthContext';
-import BrandLogo from '../../components/BrandLogo';
+import { ShieldCheck, Lock, Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { loginAdmin } = useAdminAuth();
+  const { isAdmin, loginAdmin } = useAdminAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const destination = location.state?.from?.pathname || '/admin';
+
+  useEffect(() => {
+    if (isAdmin) {
+      navigate(destination, { replace: true });
+    }
+  }, [isAdmin, navigate, destination]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,7 +28,7 @@ export default function AdminLogin() {
     setIsSubmitting(true);
 
     try {
-      const res = await loginAdmin({ email, password, rememberMe });
+      const res = await loginAdmin({ email, password });
       if (res.success) {
         navigate(destination, { replace: true });
       } else {
@@ -35,12 +39,6 @@ export default function AdminLogin() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleQuickDemoFill = () => {
-    setEmail(DEFAULT_ADMIN_EMAIL);
-    setPassword(DEFAULT_ADMIN_PASSWORD);
-    setError('');
   };
 
   return (
@@ -76,12 +74,15 @@ export default function AdminLogin() {
               Boutique Management
             </h1>
             <p className="text-xs text-brand-muted tracking-wide font-light">
-              Authenticate to manage product listings, convert & upload WebP media, and sync collections.
+              Sign in with your authorized administrator email to manage catalogue listings, orders, and shipping rates.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200/80 text-xs text-red-700 leading-relaxed flex items-start gap-2.5">
+            <div
+              role="alert"
+              className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200/80 text-xs text-red-700 leading-relaxed flex items-start gap-2.5"
+            >
               <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -89,17 +90,25 @@ export default function AdminLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy mb-1.5">
-                Admin Email / ID
+              <label
+                htmlFor="admin-email"
+                className="block text-xs uppercase tracking-wider font-semibold text-brand-navy mb-1.5"
+              >
+                Admin Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
-                  type="text"
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  spellCheck="false"
+                  enterKeyHint="next"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@lilsspun.com"
+                  placeholder="Enter administrator email"
                   className="w-full pl-10 pr-4 py-3 bg-brand-ivory/40 border border-brand-border rounded-xl text-xs sm:text-sm text-brand-navy placeholder-brand-muted/60 focus:outline-none focus:border-brand-rose focus:ring-1 focus:ring-brand-rose transition-all"
                 />
               </div>
@@ -107,14 +116,27 @@ export default function AdminLogin() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs uppercase tracking-wider font-semibold text-brand-navy"
+                >
                   Password
                 </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-[11px] text-brand-rose hover:underline"
+                >
+                  Forgot password?
+                </Link>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
+                  id="admin-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  enterKeyHint="done"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -125,23 +147,12 @@ export default function AdminLogin() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-navy"
-                  aria-label="Toggle password visibility"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-brand-muted select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-brand-border text-brand-navy focus:ring-brand-rose/20 cursor-pointer accent-brand-navy"
-                />
-                <span>Remember this terminal</span>
-              </label>
             </div>
 
             <button
@@ -150,30 +161,13 @@ export default function AdminLogin() {
               className="w-full py-3.5 px-6 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-xl text-xs uppercase tracking-luxury font-semibold shadow-md transition-all hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>{isSubmitting ? 'Authenticating...' : 'Enter Admin Console'}</span>
+              <span>{isSubmitting ? 'Signing In...' : 'Enter Admin Console'}</span>
             </button>
           </form>
-
-          {/* Store Manager Access Helper */}
-          <div className="mt-6 pt-6 border-t border-brand-border/60">
-            <div className="p-3.5 bg-brand-ivory/60 rounded-2xl border border-brand-border flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold text-brand-navy">Store Manager Access</p>
-                <p className="text-[11px] text-brand-muted">admin@lilsspun.com / admin</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleQuickDemoFill}
-                className="px-3 py-1.5 bg-white border border-brand-border hover:border-brand-rose text-[11px] text-brand-rose font-medium rounded-lg transition-colors shadow-2xs hover:bg-brand-rose/5"
-              >
-                Auto Fill
-              </button>
-            </div>
-          </div>
         </div>
 
         <p className="text-center text-[11px] text-brand-muted mt-6 font-light">
-          Lils Spun Boutique • Enterprise Content & Inventory Management
+          Lils Spun Boutique • Restricted Store Management
         </p>
       </div>
     </div>

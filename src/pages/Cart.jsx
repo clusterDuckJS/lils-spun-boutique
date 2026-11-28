@@ -7,8 +7,9 @@ import { formatINR } from '../data/products';
 import { useCart } from '../context/CartContext';
 
 export default function Cart() {
-  const { items, updateQuantity, removeFromCart, itemCount, subtotal, shippingFee, grandTotal } = useCart();
+  const { items, updateQuantity, removeFromCart, itemCount, subtotal, shippingFee, flatShippingRate, freeShippingThreshold, grandTotal } = useCart();
   const navigate = useNavigate();
+  const hasPaidShippingTier = flatShippingRate > 0 && freeShippingThreshold > 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
@@ -164,18 +165,35 @@ export default function Cart() {
                 <div>
                   <span>Boutique Shipping</span>
                   <p className="text-[10px] text-brand-muted">
-                    Complimentary express delivery across India
+                    {!hasPaidShippingTier
+                      ? 'Complimentary delivery applied on all orders'
+                      : subtotal >= freeShippingThreshold
+                        ? `Complimentary delivery applied (Orders ≥ ${formatINR(freeShippingThreshold)})`
+                        : `Flat standard express delivery (Orders < ${formatINR(freeShippingThreshold)})`}
                   </p>
                 </div>
-                <span className="font-semibold text-emerald-700 font-sans tracking-wide">
-                  FREE
+                <span className={`font-semibold font-sans tracking-wide ${shippingFee === 0 ? 'text-emerald-700' : 'text-brand-navy'}`}>
+                  {shippingFee === 0 ? 'FREE' : formatINR(shippingFee)}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/60 text-[11px] text-emerald-800 flex items-center justify-between">
-                <span>Complimentary Insured Delivery</span>
-                <span className="font-semibold font-mono text-[10px] uppercase tracking-wider text-emerald-700 bg-emerald-100/60 px-1.5 py-0.5 rounded">All Orders</span>
-              </div>
+              {hasPaidShippingTier && subtotal > 0 && subtotal < freeShippingThreshold && (
+                <div className="p-2.5 rounded-lg bg-brand-blush/30 border border-brand-blush/60 text-[11px] text-brand-rose-dark leading-tight flex items-center justify-between gap-2">
+                  <span>Add <strong>{formatINR(freeShippingThreshold - subtotal)}</strong> more for <strong>FREE Delivery</strong>!</span>
+                  <span className="font-semibold font-mono text-[10px] uppercase tracking-wider text-brand-rose bg-white/80 px-1.5 py-0.5 rounded border border-brand-rose/20 shrink-0">
+                    {formatINR(flatShippingRate)} below {formatINR(freeShippingThreshold)}
+                  </span>
+                </div>
+              )}
+
+              {(!hasPaidShippingTier || subtotal >= freeShippingThreshold) && (
+                <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/60 text-[11px] text-emerald-800 flex items-center justify-between">
+                  <span>Complimentary Insured Delivery</span>
+                  <span className="font-semibold font-mono text-[10px] uppercase tracking-wider text-emerald-700 bg-emerald-100/60 px-1.5 py-0.5 rounded">
+                    {hasPaidShippingTier ? `Orders ≥ ${formatINR(freeShippingThreshold)}` : 'All Orders'}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-brand-border flex justify-between items-baseline">

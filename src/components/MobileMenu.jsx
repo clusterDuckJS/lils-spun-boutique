@@ -5,11 +5,13 @@ import BrandLogo from './BrandLogo';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useAdminAuth } from '../context/AdminAuthContext';
 
 export default function MobileMenu({ isOpen, onClose, onOpenSearch }) {
   const { wishlistCount } = useWishlist();
   const { itemCount } = useCart();
   const { isAuthenticated, profile, signOut } = useAuth();
+  const { isAdmin } = useAdminAuth();
 
   useEffect(() => {
     if (isOpen) {
@@ -193,13 +195,15 @@ export default function MobileMenu({ isOpen, onClose, onOpenSearch }) {
             >
               <HelpCircle className="w-3.5 h-3.5 text-brand-muted" /> FAQs & Ordering Help
             </Link>
-            <Link
-              to="/admin"
-              onClick={onClose}
-              className="flex items-center gap-2 py-2 px-2 text-brand-rose hover:text-brand-navy font-semibold bg-brand-rose/10 rounded-lg"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" /> Admin Management Portal
-            </Link>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                onClick={onClose}
+                className="flex items-center gap-2 py-2 px-2 text-brand-rose hover:text-brand-navy font-semibold bg-brand-rose/10 rounded-lg"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" /> Admin Management Portal
+              </Link>
+            )}
           </div>
         </div>
 

@@ -3,47 +3,37 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
-  Filter,
   Edit3,
   Trash2,
   ExternalLink,
   ShieldCheck,
-  Database,
   LogOut,
   Sparkles,
   Layers,
-  CheckCircle2,
-  XCircle,
   Eye,
   RefreshCw,
-  SlidersHorizontal,
   Star,
-  Tag,
   AlertTriangle,
-  FileCheck2,
   PackageCheck,
-  Truck,
-  ShoppingBag
+  Truck
 } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatINR } from '../../data/products';
 import { VALID_CATEGORIES, CATEGORY_NAMES } from '../../services/productService';
-import { isSupabaseConfigured } from '../../lib/supabase';
 import { getAllOrders } from '../../services/orderService';
 import ProductFormModal from './ProductFormModal';
-import DatabaseSyncModal from './DatabaseSyncModal';
 import OrdersManagement from './OrdersManagement';
-import BrandLogo from '../../components/BrandLogo';
+import ShippingSettings from './ShippingSettings';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders'
+  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'shipping'
 
-  const { products, loading, addProduct, editProduct, removeProduct, resetAllProducts, refreshProducts } = useProducts();
-  const { adminUser, logoutAdmin } = useAdminAuth();
+  const { products, loading, addProduct, editProduct, removeProduct, refreshProducts } = useProducts();
+  const { logoutAdmin } = useAdminAuth();
   const { showToast } = useToast();
 
   const [orderCount, setOrderCount] = useState(0);
@@ -67,7 +57,6 @@ export default function AdminDashboard() {
   // Modals state
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [sqlModalOpen, setSqlModalOpen] = useState(false);
   const [deleteConfirmProduct, setDeleteConfirmProduct] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -193,17 +182,6 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Database status pill */}
-            <button
-              type="button"
-              onClick={() => setSqlModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono bg-white/10 hover:bg-white/15 text-brand-champagne border border-white/10 transition-colors"
-              title="Click to view Supabase database sync & RLS instructions"
-            >
-              <Database className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{isSupabaseConfigured ? 'Supabase Live' : 'Offline Store'}</span>
-            </button>
-
             {/* View storefront link */}
             <Link
               to="/"
@@ -222,8 +200,8 @@ export default function AdminDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  logoutAdmin();
+                onClick={async () => {
+                  await logoutAdmin();
                   navigate('/admin/login');
                   showToast('Administrator signed out safely.', 'info');
                 }}
@@ -242,9 +220,9 @@ export default function AdminDashboard() {
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         
-        {/* Navigation Tabs (Products Catalogue vs Orders & Fulfillment) */}
+        {/* Navigation Tabs (Products Catalogue vs Orders & Fulfillment vs Shipping Rates) */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border/60 pb-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             
             <button
               type="button"
@@ -284,18 +262,22 @@ export default function AdminDashboard() {
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setSearchParams({ tab: 'shipping' })}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'shipping'
+                  ? 'bg-brand-navy text-brand-champagne shadow-md ring-2 ring-brand-navy/10'
+                  : 'bg-white border border-brand-border text-brand-navy hover:bg-brand-ivory'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Shipping Rates</span>
+            </button>
+
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSqlModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-brand-border hover:border-brand-navy text-xs font-semibold text-brand-navy rounded-xl shadow-2xs hover:shadow-xs transition-all"
-            >
-              <Database className="w-3.5 h-3.5 text-brand-rose" />
-              <span>Database Setup</span>
-            </button>
-
             {activeTab === 'products' && (
               <button
                 type="button"
@@ -312,6 +294,11 @@ export default function AdminDashboard() {
         {/* TAB 1: ORDERS & FULFILLMENT MANAGEMENT */}
         {activeTab === 'orders' && (
           <OrdersManagement />
+        )}
+
+        {/* TAB 3: SHIPPING RATE SETTINGS */}
+        {activeTab === 'shipping' && (
+          <ShippingSettings />
         )}
 
         {/* TAB 2: PRODUCTS CATALOGUE MANAGEMENT */}
@@ -659,16 +646,6 @@ export default function AdminDashboard() {
         }}
         onSave={handleSaveProduct}
         product={editingProduct}
-      />
-
-      {/* Database Setup & SQL Modal */}
-      <DatabaseSyncModal
-        isOpen={sqlModalOpen}
-        onClose={() => setSqlModalOpen(false)}
-        onResetDefaults={async () => {
-          await resetAllProducts();
-          showToast('Product catalogue reset back to 8 default boutique items.', 'info');
-        }}
       />
 
       {/* Delete Confirmation Modal */}

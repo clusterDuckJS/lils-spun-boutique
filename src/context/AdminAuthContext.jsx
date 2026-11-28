@@ -1,109 +1,82 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useAuth } from './AuthContext';
 
 const AdminAuthContext = createContext(null);
-const ADMIN_STORAGE_KEY = 'lils_spun_admin_session';
 
-// Primary Admin Credentials
-export const DEFAULT_ADMIN_EMAIL = 'admin@lilsspun.com';
-export const DEFAULT_ADMIN_PASSWORD = 'admin'; // Also accepts 'admin123' and 'lilsadmin'
+export const ADMIN_EMAIL = 'lilsspunboutique@gmail.com';
+
+export function isAdminEmail(email) {
+  return (email || '').trim().toLowerCase() === ADMIN_EMAIL;
+}
 
 export function AdminAuthProvider({ children }) {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminUser, setAdminUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { user, session, loading, signOut } = useAuth();
 
-  // Restore existing admin session on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(ADMIN_STORAGE_KEY) || sessionStorage.getItem(ADMIN_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.role === 'admin') {
-          setIsAdmin(true);
-          setAdminUser(parsed);
-        }
+  // In Supabase mode, require a real authenticated Supabase session for ADMIN_EMAIL
+  const hasVerifiedSession = isSupabaseConfigured ? Boolean(session && user) : Boolean(user);
+  const isAdmin = Boolean(hasVerifiedSession && isAdminEmail(user?.email));
+
+  const adminUser = isAdmin
+    ? {
+        id: user.id,
+        email: user.email,
+        name: user.user_metadata?.full_name || 'Boutique Administrator',
+        role: 'admin'
       }
-    } catch (err) {
-      console.warn('Error reading stored admin session:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    : null;
 
-  const loginAdmin = useCallback(async ({ email, password, rememberMe = true }) => {
+  const loginAdmin = useCallback(async ({ email, password }) => {
     const cleanEmail = (email || '').trim().toLowerCase();
-    const cleanPass = (password || '').trim();
+    const cleanPass = password || '';
 
-    // 1. Check against master boutique admin credentials
-    const isMasterAdmin = 
-      (cleanEmail === DEFAULT_ADMIN_EMAIL || cleanEmail === 'admin') &&
-      (cleanPass === DEFAULT_ADMIN_PASSWORD || cleanPass === 'admin123' || cleanPass === 'lilsadmin' || cleanPass === 'admin@123');
-
-    if (isMasterAdmin) {
-      const adminData = {
-        email: DEFAULT_ADMIN_EMAIL,
-        name: 'Boutique Administrator',
-        role: 'admin',
-        loginTime: new Date().toISOString()
+    if (!isAdminEmail(cleanEmail)) {
+      return {
+        success: false,
+        error: 'Access restricted. Only the authorized boutique administrator email can enter the Admin Console.'
       };
-
-      setIsAdmin(true);
-      setAdminUser(adminData);
-
-      const storage = rememberMe ? localStorage : sessionStorage;
-      storage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminData));
-
-      return { success: true, user: adminData };
     }
 
-    // 2. Also check if valid Supabase account with admin metadata
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: cleanPass
-        });
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        success: false,
+        error: 'Authentication service is not configured. Please contact your developer.'
+      };
+    }
 
-        if (!error && data?.user) {
-          const userMeta = data.user.user_metadata || {};
-          const isUserAdmin = userMeta.role === 'admin' || cleanEmail.includes('admin');
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: cleanPass
+      });
 
-          if (isUserAdmin) {
-            const adminData = {
-              email: data.user.email,
-              name: userMeta.full_name || 'Boutique Admin',
-              role: 'admin',
-              id: data.user.id,
-              loginTime: new Date().toISOString()
-            };
-
-            setIsAdmin(true);
-            setAdminUser(adminData);
-
-            const storage = rememberMe ? localStorage : sessionStorage;
-            storage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminData));
-
-            return { success: true, user: adminData };
-          }
-        }
-      } catch (err) {
-        console.warn('Supabase admin login check:', err);
+      if (error || !data?.user || !isAdminEmail(data.user.email)) {
+        return {
+          success: false,
+          error: error?.message || 'Invalid administrator credentials. Please verify your email and password.'
+        };
       }
+
+      return {
+        success: true,
+        user: {
+          id: data.user.id,
+          email: data.user.email,
+          name: data.user.user_metadata?.full_name || 'Boutique Administrator',
+          role: 'admin'
+        }
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message || 'Unable to authenticate. Please try again.'
+      };
     }
-
-    return {
-      success: false,
-      error: 'Invalid administrator credentials. Access restricted to authorized boutique managers.'
-    };
   }, []);
 
-  const logoutAdmin = useCallback(() => {
-    setIsAdmin(false);
-    setAdminUser(null);
-    localStorage.removeItem(ADMIN_STORAGE_KEY);
-    sessionStorage.removeItem(ADMIN_STORAGE_KEY);
-  }, []);
+  const logoutAdmin = useCallback(async () => {
+    await signOut();
+  }, [signOut]);
 
   return (
     <AdminAuthContext.Provider

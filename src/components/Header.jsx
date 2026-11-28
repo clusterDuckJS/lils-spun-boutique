@@ -8,6 +8,7 @@ import SearchOverlay from './SearchOverlay';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useAdminAuth } from '../context/AdminAuthContext';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -19,6 +20,7 @@ export default function Header() {
   const { wishlistCount } = useWishlist();
   const { itemCount } = useCart();
   const { isAuthenticated, profile, signOut } = useAuth();
+  const { isAdmin } = useAdminAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -145,14 +147,16 @@ export default function Header() {
                           <Sparkles className="w-3.5 h-3.5 text-brand-rose" />
                           <span>Saved Address</span>
                         </Link>
-                        <Link
-                          to="/admin"
-                          onClick={() => setIsAccountOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-brand-navy hover:bg-brand-rose/10 transition-colors font-semibold"
-                        >
-                          <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" />
-                          <span>Admin Console</span>
-                        </Link>
+                        {isAdmin && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setIsAccountOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs text-brand-navy hover:bg-brand-rose/10 transition-colors font-semibold"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" />
+                            <span>Admin Console</span>
+                          </Link>
+                        )}
                       </div>
                       <div className="pt-1 border-t border-brand-border/60">
                         <button
@@ -202,15 +206,17 @@ export default function Header() {
                   )}
                 </Link>
 
-                {/* Admin Management Button */}
-                <Link
-                  to="/admin"
-                  className="p-2 text-brand-muted hover:text-brand-rose transition-colors rounded-full hover:bg-brand-blush/20 hidden sm:flex items-center"
-                  aria-label="Admin Portal"
-                  title="Admin Management Portal"
-                >
-                  <ShieldCheck className="w-5 h-5" />
-                </Link>
+                {/* Admin Management Button (visible only to authorized admin email) */}
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="p-2 text-brand-muted hover:text-brand-rose transition-colors rounded-full hover:bg-brand-blush/20 hidden sm:flex items-center"
+                    aria-label="Admin Portal"
+                    title="Admin Management Portal"
+                  >
+                    <ShieldCheck className="w-5 h-5" />
+                  </Link>
+                )}
               </div>
 
             </div>

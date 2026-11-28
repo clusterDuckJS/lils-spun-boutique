@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { createOrder, initiatePhonePePayment } from '../services/orderService';
 
 export default function Checkout() {
-  const { items, grandTotal, subtotal, shippingFee, clearCart } = useCart();
+  const { items, grandTotal, subtotal, shippingFee, flatShippingRate, freeShippingThreshold, clearCart } = useCart();
   const { isAuthenticated, profile, user, updateProfile } = useAuth();
   const navigate = useNavigate();
 
@@ -549,11 +549,15 @@ export default function Checkout() {
               <div>
                 <span className="text-brand-muted block">Boutique Shipping</span>
                 <span className="text-[10px] text-brand-muted">
-                  Complimentary express dispatch across India
+                  {flatShippingRate === 0 || freeShippingThreshold === 0
+                    ? 'Complimentary express delivery'
+                    : shippingFee === 0
+                      ? `Complimentary on orders ≥ ${formatINR(freeShippingThreshold)}`
+                      : `Flat standard express courier (< ${formatINR(freeShippingThreshold)})`}
                 </span>
               </div>
-              <span className="font-semibold text-emerald-700 font-sans tracking-wide">
-                FREE
+              <span className={`font-semibold font-sans tracking-wide ${shippingFee === 0 ? 'text-emerald-700' : 'text-brand-navy'}`}>
+                {shippingFee === 0 ? 'FREE' : formatINR(shippingFee)}
               </span>
             </div>
             <div className="pt-3 border-t border-brand-border flex justify-between items-baseline">

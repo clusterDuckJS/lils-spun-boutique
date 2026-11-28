@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { CartProvider } from './context/CartContext';
 import { ProductProvider } from './context/ProductContext';
+import { StoreSettingsProvider } from './context/StoreSettingsContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -139,14 +140,16 @@ export default function App() {
       <AuthProvider>
         <AdminAuthProvider>
           <ToastProvider>
-            <WishlistProvider>
-              <CartProvider>
-                <HashRouter>
-                  <ScrollToTop />
-                  <AppLayout />
-                </HashRouter>
-              </CartProvider>
-            </WishlistProvider>
+            <StoreSettingsProvider>
+              <WishlistProvider>
+                <CartProvider>
+                  <HashRouter>
+                    <ScrollToTop />
+                    <AppLayout />
+                  </HashRouter>
+                </CartProvider>
+              </WishlistProvider>
+            </StoreSettingsProvider>
           </ToastProvider>
         </AdminAuthProvider>
       </AuthProvider>

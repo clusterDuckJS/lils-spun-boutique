@@ -21,6 +21,7 @@ import { useProducts } from '../context/ProductContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 
 export default function ProductDetails() {
   const { slug } = useParams();
@@ -28,6 +29,7 @@ export default function ProductDetails() {
   const { getProductBySlug, getRelatedProducts } = useProducts();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { flatShippingRate, freeShippingThreshold } = useStoreSettings();
   const { addToast } = useToast();
 
   const product = getProductBySlug(slug);
@@ -347,7 +349,11 @@ export default function ProductDetails() {
             <div className="pt-4 border-t border-brand-border/60 grid grid-cols-2 gap-3 text-xs text-brand-text/80">
               <div className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-brand-champagne shrink-0" />
-                <span>Complimentary All-India Delivery</span>
+                <span>
+                  {flatShippingRate === 0 || freeShippingThreshold === 0
+                    ? 'Free Express Delivery on all orders'
+                    : `Free Delivery on orders ≥ ${formatINR(freeShippingThreshold)}`}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <RotateCcw className="w-4 h-4 text-brand-champagne shrink-0" />
@@ -434,6 +440,12 @@ export default function ProductDetails() {
             {/* Tab: Shipping & Returns */}
             {activeTab === 'shipping' && (
               <div className="text-xs text-brand-text/80 space-y-2 animate-in fade-in">
+                <p>
+                  <strong>Shipping:</strong>{' '}
+                  {flatShippingRate === 0 || freeShippingThreshold === 0
+                    ? 'Complimentary express delivery on all orders.'
+                    : `Complimentary express delivery on orders of ${formatINR(freeShippingThreshold)} and above (flat ${formatINR(flatShippingRate)} for orders below ${formatINR(freeShippingThreshold)}).`}
+                </p>
                 <p>
                   <strong>Dispatch:</strong> Orders are dispatched within 24 to 48 hours from our Kerala boutique studio.
                 </p>

@@ -89,6 +89,14 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- 7. STORE SETTINGS TABLE (Shipping Rates)
+CREATE TABLE IF NOT EXISTS public.store_settings (
+    id TEXT PRIMARY KEY,
+    flat_shipping_rate NUMERIC NOT NULL DEFAULT 100,
+    free_shipping_threshold NUMERIC NOT NULL DEFAULT 3000,
+    updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
@@ -97,6 +105,23 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+
+-- Store Settings: Public read, authorized admin email write
+DROP POLICY IF EXISTS "Public can view store settings" ON public.store_settings;
+CREATE POLICY "Public can view store settings" ON public.store_settings
+    FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Admin can manage store settings" ON public.store_settings;
+CREATE POLICY "Admin can manage store settings" ON public.store_settings
+    FOR ALL
+    TO authenticated
+    USING (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com')
+    WITH CHECK (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com');
+
+INSERT INTO public.store_settings (id, flat_shipping_rate, free_shipping_threshold)
+VALUES ('default', 100, 3000)
+ON CONFLICT (id) DO NOTHING;
 
 -- Profiles: Patrons can view and update their own profile
 DROP POLICY IF EXISTS "Patrons can view own profile" ON public.profiles;
