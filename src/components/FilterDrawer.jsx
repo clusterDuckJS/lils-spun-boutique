@@ -100,15 +100,15 @@ export default function FilterDrawer({
             </div>
             <input
               type="range"
-              min="3000"
+              min="0"
               max="50000"
-              step="1000"
+              step="500"
               value={filters.maxPrice}
               onChange={handlePriceChange}
               className="w-full accent-brand-navy cursor-pointer"
             />
             <div className="flex justify-between text-[11px] text-brand-muted">
-              <span>₹3,000</span>
+              <span>₹0</span>
               <span>₹50,000</span>
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function FilterDrawer({
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleOccasionToggle(occ)}
-                        className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4"
+                        className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4 shrink-0"
                       />
                       <span>{occ}</span>
                     </label>
@@ -159,7 +159,7 @@ export default function FilterDrawer({
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleFabricToggle(fab)}
-                        className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4"
+                        className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4 shrink-0"
                       />
                       <span className="line-clamp-1">{fab}</span>
                     </label>
@@ -208,7 +208,7 @@ export default function FilterDrawer({
                 type="checkbox"
                 checked={filters.inStockOnly}
                 onChange={handleInStockToggle}
-                className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4"
+                className="rounded border-brand-border text-brand-navy focus:ring-brand-navy/20 w-4 h-4 shrink-0"
               />
               <span className="font-medium">In Stock Only</span>
             </label>

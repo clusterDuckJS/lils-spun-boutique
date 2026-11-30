@@ -97,7 +97,7 @@ export default function ProductCard({ product, onQuickView }) {
         </button>
 
         {/* Quick Action Overlay (Desktop Hover) */}
-        <div className="absolute inset-x-2.5 bottom-2.5 z-20 hidden sm:flex items-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        <div className="absolute inset-x-2.5 bottom-2.5 z-20 hidden lg:flex items-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           <button
             type="button"
             onClick={handleQuickAdd}
@@ -174,15 +174,26 @@ export default function ProductCard({ product, onQuickView }) {
           )}
         </div>
 
-        {/* Mobile Quick Add Button */}
-        <button
-          type="button"
-          onClick={handleQuickAdd}
-          className="mt-3 sm:hidden w-full py-2 bg-brand-ivory hover:bg-brand-blush/30 border border-brand-border text-brand-navy rounded text-xs uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <ShoppingBag className="w-3.5 h-3.5 text-brand-rose" />
-          <span>Add to Bag</span>
-        </button>
+        {/* Mobile & Tablet Quick Actions */}
+        <div className="mt-3 lg:hidden flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className="flex-1 py-2 px-2 bg-brand-ivory hover:bg-brand-blush/30 border border-brand-border text-brand-navy rounded text-[11px] sm:text-xs uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-brand-rose shrink-0" />
+            <span className="truncate">Add to Bag</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenQuickView}
+            aria-label="Quick preview"
+            title="Quick preview"
+            className="p-2 bg-brand-ivory hover:bg-brand-blush/30 border border-brand-border text-brand-navy rounded transition-colors shrink-0"
+          >
+            <Eye className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

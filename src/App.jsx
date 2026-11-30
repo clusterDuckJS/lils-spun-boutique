@@ -45,6 +45,9 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 function AppLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isCheckoutRoute =
+    location.pathname.startsWith('/checkout') ||
+    location.pathname.startsWith('/payment-status');
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-ivory text-brand-text">
@@ -131,7 +134,7 @@ function AppLayout() {
       {!isAdminRoute && <Footer />}
 
       {/* Floating WhatsApp Chat Assistant */}
-      {!isAdminRoute && <WhatsAppButton />}
+      {!isAdminRoute && !isCheckoutRoute && <WhatsAppButton />}
     </div>
   );
 }
