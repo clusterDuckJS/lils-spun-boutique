@@ -116,8 +116,8 @@ DROP POLICY IF EXISTS "Admin can manage store settings" ON public.store_settings
 CREATE POLICY "Admin can manage store settings" ON public.store_settings
     FOR ALL
     TO authenticated
-    USING (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com')
-    WITH CHECK (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com');
+    USING (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'))
+    WITH CHECK (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'));
 
 INSERT INTO public.store_settings (id, flat_shipping_rate, free_shipping_threshold)
 VALUES ('default', 100, 3000)

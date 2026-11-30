@@ -18,13 +18,13 @@ DROP POLICY IF EXISTS "Public can view store settings" ON public.store_settings;
 CREATE POLICY "Public can view store settings" ON public.store_settings
     FOR SELECT USING (true);
 
--- Only the authorized boutique administrator email can update store settings
+-- Only authorized boutique administrator emails can update store settings
 DROP POLICY IF EXISTS "Admin can manage store settings" ON public.store_settings;
 CREATE POLICY "Admin can manage store settings" ON public.store_settings
     FOR ALL
     TO authenticated
-    USING (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com')
-    WITH CHECK (lower(auth.jwt() ->> 'email') = 'lilsspunboutique@gmail.com');
+    USING (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'))
+    WITH CHECK (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'));
 
 GRANT SELECT ON TABLE public.store_settings TO anon, authenticated;
 GRANT INSERT, UPDATE ON TABLE public.store_settings TO authenticated;

@@ -4,16 +4,17 @@ import { useAuth } from './AuthContext';
 
 const AdminAuthContext = createContext(null);
 
-export const ADMIN_EMAIL = 'lilsspunboutique@gmail.com';
+export const ADMIN_EMAILS = ['lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'];
+export const ADMIN_EMAIL = ADMIN_EMAILS[0];
 
 export function isAdminEmail(email) {
-  return (email || '').trim().toLowerCase() === ADMIN_EMAIL;
+  return ADMIN_EMAILS.includes((email || '').trim().toLowerCase());
 }
 
 export function AdminAuthProvider({ children }) {
   const { user, session, loading, signOut } = useAuth();
 
-  // In Supabase mode, require a real authenticated Supabase session for ADMIN_EMAIL
+  // In Supabase mode, require a real authenticated Supabase session for an authorized admin email
   const hasVerifiedSession = isSupabaseConfigured ? Boolean(session && user) : Boolean(user);
   const isAdmin = Boolean(hasVerifiedSession && isAdminEmail(user?.email));
 
