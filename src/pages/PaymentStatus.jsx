@@ -289,7 +289,7 @@ export default function PaymentStatus() {
           </div>
 
           <p className="text-xs text-brand-muted max-w-md mx-auto">
-            Your cart items have been saved. You can retry paying with UPI, debit/credit cards, or switch to Cash on Delivery.
+            Your cart items have been saved. You can retry paying with UPI, debit/credit cards, or net banking.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">

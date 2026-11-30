@@ -15,7 +15,8 @@ import {
   Star,
   AlertTriangle,
   PackageCheck,
-  Truck
+  Truck,
+  Users
 } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
@@ -26,17 +27,19 @@ import { getAllOrders } from '../../services/orderService';
 import ProductFormModal from './ProductFormModal';
 import OrdersManagement from './OrdersManagement';
 import ShippingSettings from './ShippingSettings';
+import UsersManagement from './UsersManagement';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'shipping'
+  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'users' | 'shipping'
 
   const { products, loading, addProduct, editProduct, removeProduct, refreshProducts } = useProducts();
   const { logoutAdmin } = useAdminAuth();
   const { showToast } = useToast();
 
   const [orderCount, setOrderCount] = useState(0);
+  const [userCount, setUserCount] = useState(null);
 
   // Fetch orders count for tab badge
   useEffect(() => {
@@ -264,6 +267,26 @@ export default function AdminDashboard() {
 
             <button
               type="button"
+              onClick={() => setSearchParams({ tab: 'users' })}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'users'
+                  ? 'bg-brand-navy text-brand-champagne shadow-md ring-2 ring-brand-navy/10'
+                  : 'bg-white border border-brand-border text-brand-navy hover:bg-brand-ivory'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>Users</span>
+              {userCount !== null && (
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  activeTab === 'users' ? 'bg-brand-champagne text-brand-navy' : 'bg-brand-navy/10 text-brand-navy'
+                }`}>
+                  {userCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSearchParams({ tab: 'shipping' })}
               className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
                 activeTab === 'shipping'
@@ -294,6 +317,11 @@ export default function AdminDashboard() {
         {/* TAB 1: ORDERS & FULFILLMENT MANAGEMENT */}
         {activeTab === 'orders' && (
           <OrdersManagement />
+        )}
+
+        {/* TAB 2: USERS & CUSTOMER SPEND */}
+        {activeTab === 'users' && (
+          <UsersManagement onUsersLoaded={setUserCount} />
         )}
 
         {/* TAB 3: SHIPPING RATE SETTINGS */}

@@ -6,14 +6,13 @@ import { resolveAssetUrl } from '../components/ImageWithFallback';
 import { formatINR } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { createOrder, initiatePhonePePayment } from '../services/orderService';
+import { initiatePhonePePayment } from '../services/orderService';
 
 export default function Checkout() {
   const { items, itemCount, grandTotal, subtotal, shippingFee, flatShippingRate, freeShippingThreshold, clearCart } = useCart();
   const { isAuthenticated, profile, user, updateProfile } = useAuth();
   const navigate = useNavigate();
 
-  const [isOrdered, setIsOrdered] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [paymentError, setPaymentError] = useState('');
@@ -27,8 +26,7 @@ export default function Checkout() {
     address: '',
     city: '',
     state: '',
-    pincode: '',
-    paymentMethod: 'online'
+    pincode: ''
   });
 
   // Pre-fill with authenticated profile if user is logged in
@@ -64,60 +62,12 @@ export default function Checkout() {
       image: item.product?.images?.[0] || ''
     }));
 
-    const isOnlinePayment = formData.paymentMethod === 'online' || formData.paymentMethod === 'upi';
+    // Online payment via PhonePe
+    setRedirecting(true);
 
-    // 1. ONLINE PAYMENT VIA PHONEPE
-    if (isOnlinePayment) {
-      setRedirecting(true);
+    const redirectUrl = `${window.location.origin}/#/payment-status?orderRef=${encodeURIComponent(ref)}`;
 
-      const redirectUrl = `${window.location.origin}/#/payment-status?orderRef=${encodeURIComponent(ref)}`;
-
-      const orderPayload = {
-        orderRef: ref,
-        customerName: formData.name,
-        customerEmail: formData.email,
-        customerPhone: formData.phone,
-        shippingAddress: formData.address,
-        city: formData.city,
-        state: formData.state,
-        pincode: formData.pincode,
-        paymentMethod: 'phonepe_online',
-        subtotal,
-        shippingFee,
-        grandTotal,
-        items: itemsPayload
-      };
-
-      if (isAuthenticated && saveToProfile) {
-        updateProfile({
-          fullName: formData.name,
-          phone: formData.phone,
-          address: formData.address,
-          city: formData.city,
-          state: formData.state,
-          pincode: formData.pincode
-        });
-      }
-
-      const result = await initiatePhonePePayment(orderPayload, redirectUrl);
-
-      if (result && result.success && result.redirectUrl) {
-        // Handover to PhonePe secure hosted page
-        window.location.href = result.redirectUrl;
-        return;
-      } else {
-        setIsSubmitting(false);
-        setRedirecting(false);
-        setPaymentError(
-          result?.error ||
-          'Unable to initialize PhonePe payment session. Please verify details or try Cash on Delivery.'
-        );
-        return;
-      }
-    }
-
-    // 2. CASH ON DELIVERY / STUDIO PICKUP
-    await createOrder({
+    const orderPayload = {
       orderRef: ref,
       customerName: formData.name,
       customerEmail: formData.email,
@@ -126,12 +76,12 @@ export default function Checkout() {
       city: formData.city,
       state: formData.state,
       pincode: formData.pincode,
-      paymentMethod: formData.paymentMethod,
+      paymentMethod: 'phonepe_online',
       subtotal,
       shippingFee,
       grandTotal,
       items: itemsPayload
-    });
+    };
 
     if (isAuthenticated && saveToProfile) {
       updateProfile({
@@ -144,82 +94,22 @@ export default function Checkout() {
       });
     }
 
-    setIsSubmitting(false);
-    setIsOrdered(true);
-    clearCart();
+    const result = await initiatePhonePePayment(orderPayload, redirectUrl);
+
+    if (result && result.success && result.redirectUrl) {
+      // Handover to PhonePe secure hosted page
+      window.location.href = result.redirectUrl;
+      return;
+    } else {
+      setIsSubmitting(false);
+      setRedirecting(false);
+      setPaymentError(
+        result?.error ||
+        'Unable to initialize PhonePe payment session. Please verify your details and try again.'
+      );
+      return;
+    }
   };
-
-  if (isOrdered) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-brand-champagne/40 shadow-elevated space-y-6 animate-in zoom-in-95">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
-            <CheckCircle2 className="w-10 h-10" />
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs uppercase tracking-luxury font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Order Placed Successfully</span>
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-4xl text-brand-navy font-normal">
-            Thank You for Your Order!
-          </h1>
-
-          <div className="p-4 rounded-xl bg-brand-ivory border border-brand-border text-xs text-brand-navy space-y-1.5 text-left">
-            <div className="flex justify-between items-center pb-2 border-b border-brand-border/60">
-              <span className="text-brand-muted">Order Reference Number:</span>
-              <strong className="font-mono text-sm text-brand-navy">{orderRef}</strong>
-            </div>
-            <p className="text-brand-muted">
-              <strong>Delivery Address:</strong> {formData.name}, {formData.address}, {formData.city}, {formData.state} - {formData.pincode}
-            </p>
-            <p className="text-brand-muted">
-              <strong>Order Confirmation Sent to:</strong> {formData.email}
-            </p>
-            <p className="text-brand-muted">
-              <strong>Estimated Delivery:</strong> 3 to 7 business days via Express Courier
-            </p>
-          </div>
-
-          <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-200/80 text-xs text-emerald-900 leading-relaxed text-left space-y-1">
-            <strong>Next Steps:</strong>
-            <p>
-              Your handcrafted garment is being inspected and packed in our signature boutique packaging at our Kollam atelier. You will receive an SMS and email with your courier tracking link once dispatched.
-            </p>
-          </div>
-
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            {isAuthenticated ? (
-              <Link
-                to="/account?tab=orders"
-                className="w-full sm:w-auto px-8 py-3.5 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-full text-xs uppercase tracking-widest font-semibold shadow-card transition-all"
-              >
-                Track in My Orders
-              </Link>
-            ) : (
-              <Link
-                to="/signup?redirect=/account"
-                className="w-full sm:w-auto px-8 py-3.5 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-full text-xs uppercase tracking-widest font-semibold shadow-card transition-all"
-              >
-                Create Account to Track
-              </Link>
-            )}
-            <Link
-              to="/collections/new-arrivals"
-              className="w-full sm:w-auto px-8 py-3.5 bg-white border border-brand-border hover:border-brand-navy text-brand-navy rounded-full text-xs uppercase tracking-widest font-semibold transition-all"
-            >
-              Continue Shopping
-            </Link>
-          </div>
-
-          <p className="text-[11px] text-brand-muted pt-2">
-            Questions regarding your order? Contact concierge at <a href="mailto:lilsspunboutique@gmail.com" className="underline text-brand-navy">lilsspunboutique@gmail.com</a> or WhatsApp <a href="https://wa.me/919778465361" className="underline text-brand-navy">+91 97784 65361</a>.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (items.length === 0) {
     return (
@@ -421,22 +311,14 @@ export default function Checkout() {
 
               <div className="space-y-3">
                 {/* Online Payment */}
-                <label className="flex items-start gap-3 p-3.5 rounded-xl border border-brand-navy/30 bg-brand-ivory/30 hover:border-brand-navy cursor-pointer transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="online"
-                    checked={formData.paymentMethod === 'online' || formData.paymentMethod === 'upi'}
-                    onChange={() => setFormData({ ...formData, paymentMethod: 'online' })}
-                    className="mt-0.5 text-brand-navy"
-                  />
+                <div className="flex items-start gap-3 p-3.5 rounded-xl border border-brand-navy/30 bg-brand-ivory/30">
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-brand-navy">
                         Online Payment (UPI, Cards, Net Banking)
                       </span>
                       <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Recommended
+                        PhonePe Secure
                       </span>
                     </div>
                     <p className="text-[11px] text-brand-muted">
@@ -449,27 +331,7 @@ export default function Checkout() {
                       <span className="text-[10px] font-bold text-[#008cba] bg-white px-2 py-0.5 rounded border border-brand-border">RuPay</span>
                     </div>
                   </div>
-                </label>
-
-                {/* Cash on Delivery / Pay at Studio */}
-                <label className="flex items-start gap-3 p-3.5 rounded-xl border border-brand-border hover:border-brand-navy cursor-pointer transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="cod"
-                    checked={formData.paymentMethod === 'cod'}
-                    onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
-                    className="mt-0.5 text-brand-navy"
-                  />
-                  <div>
-                    <span className="text-xs font-semibold text-brand-navy block">
-                      Cash on Delivery (COD) / Pay at Studio
-                    </span>
-                    <span className="text-[11px] text-brand-muted">
-                      Pay upon courier delivery or when collecting your piece at our Kollam boutique studio.
-                    </span>
-                  </div>
-                </label>
+                </div>
               </div>
             </div>
 
@@ -499,15 +361,10 @@ export default function Checkout() {
                   <Loader2 className="w-4 h-4 text-brand-champagne animate-spin" />
                   <span>Confirming Order...</span>
                 </>
-              ) : formData.paymentMethod === 'online' || formData.paymentMethod === 'upi' ? (
-                <>
-                  <Lock className="w-4 h-4 text-brand-champagne" />
-                  <span>Pay & Place Order via PhonePe ({formatINR(grandTotal)})</span>
-                </>
               ) : (
                 <>
                   <Lock className="w-4 h-4 text-brand-champagne" />
-                  <span>Confirm COD Order ({formatINR(grandTotal)})</span>
+                  <span>Pay & Place Order via PhonePe ({formatINR(grandTotal)})</span>
                 </>
               )}
             </button>

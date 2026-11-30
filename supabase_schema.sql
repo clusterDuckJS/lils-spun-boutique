@@ -128,6 +128,12 @@ DROP POLICY IF EXISTS "Patrons can view own profile" ON public.profiles;
 CREATE POLICY "Patrons can view own profile" ON public.profiles
     FOR SELECT USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Admin can view all profiles" ON public.profiles;
+CREATE POLICY "Admin can view all profiles" ON public.profiles
+    FOR SELECT
+    TO authenticated
+    USING (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'));
+
 DROP POLICY IF EXISTS "Patrons can update own profile" ON public.profiles;
 CREATE POLICY "Patrons can update own profile" ON public.profiles
     FOR UPDATE USING (auth.uid() = id);
