@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Star, Heart, CheckCircle2, MapPin, Feather, Quote } from 'lucide-react';
 import HeroSection from '../components/HeroSection';
@@ -7,12 +7,49 @@ import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
 import Newsletter from '../components/Newsletter';
 import ImageWithFallback from '../components/ImageWithFallback';
-import { categories, occasions } from '../data/collections';
+import { categories as defaultCategories, occasions as defaultOccasions } from '../data/collections';
 import { useProducts } from '../context/ProductContext';
+import { useCatalogOptions } from '../context/CatalogOptionsContext';
 
 export default function Home() {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const { products, getNewArrivals, getFeaturedProducts } = useProducts();
+  const { categories: activeCategories, occasions: activeOccasions } = useCatalogOptions();
+
+  const categoryCards = useMemo(() => {
+    return activeCategories.map((cat) => {
+      const preset = defaultCategories.find((d) => d.slug === cat.slug || d.id === cat.id);
+      const matchingProducts = products.filter((p) => p.category === cat.slug);
+      const firstImage = matchingProducts[0]?.images?.[0];
+      return {
+        id: cat.slug,
+        name: cat.name,
+        slug: cat.slug,
+        href: `/collections/${cat.slug}`,
+        description: preset?.description || `Curated ${cat.name} designs handcrafted for timeless Indian elegance.`,
+        image: preset?.image || firstImage || '/images/products/rose-pink-kanjivaram-saree.jpg',
+        itemCount: matchingProducts.length > 0 ? `${matchingProducts.length} ${matchingProducts.length === 1 ? 'Design' : 'Designs'}` : 'New Collection'
+      };
+    });
+  }, [activeCategories, products]);
+
+  const occasionCards = useMemo(() => {
+    return activeOccasions.map((occName) => {
+      const preset = defaultOccasions.find(
+        (d) => d.name.toLowerCase() === occName.toLowerCase() || d.filterValue.toLowerCase() === occName.toLowerCase()
+      );
+      const matchingProduct = products.find(
+        (p) => (p.occasion || '').toLowerCase() === occName.toLowerCase()
+      );
+      return {
+        id: occName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: occName,
+        tagline: preset?.tagline || `Handpicked boutique ensembles curated for ${occName}.`,
+        image: preset?.image || matchingProduct?.images?.[0] || '/images/products/georgette-anarkali-gown.jpg',
+        href: preset?.href || `/shop?occasion=${encodeURIComponent(occName)}`
+      };
+    });
+  }, [activeOccasions, products]);
 
   // Section C: New Arrival products
   const newArrivals = getNewArrivals().slice(0, 8);
@@ -67,9 +104,9 @@ export default function Home() {
           </p>
         </div>
 
-        {/* 4 Category Cards Grid */}
+        {/* Dynamic Category Cards Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {categories.map((cat) => (
+          {categoryCards.map((cat) => (
             <CategoryCard key={cat.id} category={cat} />
           ))}
         </div>
@@ -175,7 +212,7 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {occasions.map((occ) => (
+          {occasionCards.map((occ) => (
             <Link
               key={occ.id}
               to={occ.href}

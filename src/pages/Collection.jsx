@@ -7,6 +7,7 @@ import FilterSidebar from '../components/FilterSidebar';
 import FilterDrawer from '../components/FilterDrawer';
 import ImageWithFallback from '../components/ImageWithFallback';
 import { useProducts } from '../context/ProductContext';
+import { useCatalogOptions } from '../context/CatalogOptionsContext';
 import { collectionMeta } from '../data/collections';
 
 export default function Collection() {
@@ -14,6 +15,7 @@ export default function Collection() {
   const category = routeCategory || 'all';
   const [searchParams, setSearchParams] = useSearchParams();
   const { getProductsByCategory } = useProducts();
+  const { getCategoryName } = useCatalogOptions();
 
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [sortBy, setSortBy] = useState('featured');
@@ -143,10 +145,10 @@ export default function Collection() {
 
   const displayedProducts = sortedProducts.slice(0, visibleCount);
   const meta = collectionMeta[category] || {
-    title: category === 'all' || category === 'shop' ? 'All Products' : category.replace(/-/g, ' '),
-    subtitle: 'The Complete Boutique Collection',
-    description: 'Explore hand-finished ethnic silhouettes from Lils Spun Boutique.',
-    banner: '/images/products/rose-pink-kanjivaram-saree.jpg'
+    title: category === 'all' || category === 'shop' ? 'All Products' : getCategoryName(category),
+    subtitle: 'Curated Boutique Collection',
+    description: `Explore hand-finished ${getCategoryName(category)} silhouettes from Lils Spun Boutique.`,
+    banner: baseProducts[0]?.images?.[0] || '/images/products/rose-pink-kanjivaram-saree.jpg'
   };
 
   const handleResetFilters = () => {

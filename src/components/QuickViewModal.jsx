@@ -114,11 +114,13 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
               <span className="uppercase tracking-widest text-brand-rose font-medium">
                 {product.categoryName}
               </span>
-              <span className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span className="font-medium text-brand-navy">{product.rating}</span>
-                <span>({product.reviewsCount})</span>
-              </span>
+              {product.reviewsCount > 0 && (
+                <span className="flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <span className="font-medium text-brand-navy">{product.rating}</span>
+                  <span>({product.reviewsCount})</span>
+                </span>
+              )}
             </div>
 
             <h2 id="quick-view-title" className="font-serif text-xl sm:text-2xl font-medium text-brand-navy leading-snug">

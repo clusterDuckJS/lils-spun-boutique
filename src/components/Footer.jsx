@@ -2,9 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Sparkles, Heart, ShieldCheck } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import { useCatalogOptions } from '../context/CatalogOptionsContext';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { categories } = useCatalogOptions();
 
   return (
     <footer className="bg-brand-navy text-brand-ivory border-t border-brand-navy-light/40 relative overflow-hidden">
@@ -85,26 +87,13 @@ export default function Footer() {
                   All Products
                 </Link>
               </li>
-              <li>
-                <Link to="/collections/ready-made" className="hover:text-brand-champagne transition-colors">
-                  Ready Made
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections/churidar-materials" className="hover:text-brand-champagne transition-colors">
-                  Churidar Materials
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections/sarees" className="hover:text-brand-champagne transition-colors">
-                  Sarees
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections/kids-wear" className="hover:text-brand-champagne transition-colors">
-                  Kids Wear
-                </Link>
-              </li>
+              {categories.map((cat) => (
+                <li key={cat.slug}>
+                  <Link to={`/collections/${cat.slug}`} className="hover:text-brand-champagne transition-colors">
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link to="/collections/new-arrivals" className="hover:text-brand-champagne transition-colors">
                   New Arrivals

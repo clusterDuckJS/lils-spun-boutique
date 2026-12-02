@@ -16,40 +16,51 @@ import {
   AlertTriangle,
   PackageCheck,
   Truck,
-  Users
+  Users,
+  MessageSquareHeart,
+  Settings2
 } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
+import { useCatalogOptions } from '../../context/CatalogOptionsContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatINR } from '../../data/products';
-import { VALID_CATEGORIES, CATEGORY_NAMES } from '../../services/productService';
 import { getAllOrders } from '../../services/orderService';
+import { getAllReviewsForAdmin } from '../../services/reviewService';
 import ProductFormModal from './ProductFormModal';
 import OrdersManagement from './OrdersManagement';
 import ShippingSettings from './ShippingSettings';
 import UsersManagement from './UsersManagement';
+import ReviewsManagement from './ReviewsManagement';
+import CatalogOptionsModal from './CatalogOptionsModal';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'users' | 'shipping'
+  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'reviews' | 'users' | 'shipping'
 
   const { products, loading, addProduct, editProduct, removeProduct, refreshProducts } = useProducts();
+  const { categories, getCategoryName } = useCatalogOptions();
   const { logoutAdmin } = useAdminAuth();
   const { showToast } = useToast();
 
   const [orderCount, setOrderCount] = useState(0);
   const [userCount, setUserCount] = useState(null);
+  const [pendingReviewCount, setPendingReviewCount] = useState(0);
 
-  // Fetch orders count for tab badge
+  // Fetch orders & pending reviews counts for tab badges
   useEffect(() => {
-    async function loadOrderCount() {
+    async function loadTabCounts() {
       try {
-        const ords = await getAllOrders();
+        const [ords, revRes] = await Promise.all([
+          getAllOrders(),
+          getAllReviewsForAdmin()
+        ]);
         setOrderCount(ords.length);
+        setPendingReviewCount((revRes.reviews || []).filter((r) => r.status === 'pending').length);
       } catch (_) {}
     }
-    loadOrderCount();
+    loadTabCounts();
   }, [activeTab]);
 
   // Filters & Search for Products
@@ -62,6 +73,7 @@ export default function AdminDashboard() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [deleteConfirmProduct, setDeleteConfirmProduct] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [catalogOptionsOpen, setCatalogOptionsOpen] = useState(false);
 
   // Derived filtered products
   const filteredProducts = useMemo(() => {
@@ -95,14 +107,19 @@ export default function AdminDashboard() {
     const featured = products.filter((p) => p.featured).length;
     const avgPrice = total > 0 ? Math.round(products.reduce((acc, p) => acc + (p.price || 0), 0) / total) : 0;
     
-    // Count per category
+    // Count per category (active categories + any orphaned product categories)
     const catCounts = {};
-    VALID_CATEGORIES.forEach((cat) => {
-      catCounts[cat] = products.filter((p) => p.category === cat).length;
+    categories.forEach((cat) => {
+      catCounts[cat.slug] = products.filter((p) => p.category === cat.slug).length;
+    });
+    products.forEach((p) => {
+      if (p.category && !(p.category in catCounts)) {
+        catCounts[p.category] = (catCounts[p.category] || 0) + 1;
+      }
     });
 
     return { total, inStock, featured, avgPrice, catCounts };
-  }, [products]);
+  }, [products, categories]);
 
   // Handle open add modal
   const handleAddNew = () => {
@@ -267,6 +284,26 @@ export default function AdminDashboard() {
 
             <button
               type="button"
+              onClick={() => setSearchParams({ tab: 'reviews' })}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'reviews'
+                  ? 'bg-brand-navy text-brand-champagne shadow-md ring-2 ring-brand-navy/10'
+                  : 'bg-white border border-brand-border text-brand-navy hover:bg-brand-ivory'
+              }`}
+            >
+              <MessageSquareHeart className="w-4 h-4" />
+              <span>Reviews</span>
+              {pendingReviewCount > 0 && (
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  activeTab === 'reviews' ? 'bg-brand-champagne text-brand-navy' : 'bg-amber-500 text-white'
+                }`}>
+                  {pendingReviewCount} pending
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSearchParams({ tab: 'users' })}
               className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
                 activeTab === 'users'
@@ -319,6 +356,11 @@ export default function AdminDashboard() {
           <OrdersManagement />
         )}
 
+        {/* TAB 2: CLIENT REVIEWS & MODERATION */}
+        {activeTab === 'reviews' && (
+          <ReviewsManagement onPendingCountChange={setPendingReviewCount} />
+        )}
+
         {/* TAB 2: USERS & CUSTOMER SPEND */}
         {activeTab === 'users' && (
           <UsersManagement onUsersLoaded={setUserCount} />
@@ -343,7 +385,7 @@ export default function AdminDashboard() {
                   Product Catalogue Management
                 </h1>
                 <p className="text-xs sm:text-sm text-brand-muted font-light mt-0.5">
-                  Manage listings across the 4 core categories: Ready made, Churidar materials, Sarees, and Kids wear.
+                  Manage listings across {categories.length} active boutique {categories.length === 1 ? 'category' : 'categories'} and curated occasions.
                 </p>
               </div>
             </div>
@@ -358,7 +400,7 @@ export default function AdminDashboard() {
                 </div>
                 <p className="font-serif text-2xl sm:text-3xl text-brand-navy">{stats.total}</p>
                 <p className="text-[11px] text-brand-muted mt-1 font-light">
-                  2 per category across 4 categories
+                  Across {categories.length} boutique {categories.length === 1 ? 'category' : 'categories'}
                 </p>
               </div>
 
@@ -399,22 +441,33 @@ export default function AdminDashboard() {
 
             {/* Category Breakdown Badges */}
             <div className="bg-white rounded-2xl p-4 border border-brand-border shadow-2xs flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-brand-navy uppercase tracking-wider">
-                Catalogue Categories:
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                {VALID_CATEGORIES.map((catKey) => (
-                  <span
-                    key={catKey}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-brand-ivory border border-brand-border font-medium text-brand-navy"
-                  >
-                    <span>{CATEGORY_NAMES[catKey]}</span>
-                    <span className="px-1.5 py-0.2 rounded-full bg-brand-navy text-brand-champagne text-[10px] font-bold">
-                      {stats.catCounts[catKey] || 0}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-xs font-semibold text-brand-navy uppercase tracking-wider">
+                  Catalogue Categories:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {categories.map((cat) => (
+                    <span
+                      key={cat.slug}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-brand-ivory border border-brand-border font-medium text-brand-navy"
+                    >
+                      <span>{cat.name}</span>
+                      <span className="px-1.5 py-0.2 rounded-full bg-brand-navy text-brand-champagne text-[10px] font-bold">
+                        {stats.catCounts[cat.slug] || 0}
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  ))}
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setCatalogOptionsOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-ivory hover:bg-brand-blush/30 border border-brand-border text-xs font-semibold text-brand-navy transition-colors shrink-0"
+              >
+                <Settings2 className="w-3.5 h-3.5 text-brand-rose" />
+                <span>Manage Categories &amp; Occasions</span>
+              </button>
             </div>
 
             {/* Filter Bar & Search Controls */}
@@ -472,18 +525,18 @@ export default function AdminDashboard() {
                   All Categories ({products.length})
                 </button>
 
-                {VALID_CATEGORIES.map((catKey) => (
+                {categories.map((cat) => (
                   <button
-                    key={catKey}
+                    key={cat.slug}
                     type="button"
-                    onClick={() => setSelectedCategory(catKey)}
+                    onClick={() => setSelectedCategory(cat.slug)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
-                      selectedCategory === catKey
+                      selectedCategory === cat.slug
                         ? 'bg-brand-navy text-brand-champagne shadow-2xs'
                         : 'bg-brand-ivory/60 text-brand-navy hover:bg-brand-ivory border border-brand-border'
                     }`}
                   >
-                    {CATEGORY_NAMES[catKey]} ({stats.catCounts[catKey] || 0})
+                    {cat.name} ({stats.catCounts[cat.slug] || 0})
                   </button>
                 ))}
               </div>
@@ -555,7 +608,7 @@ export default function AdminDashboard() {
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-brand-blush/40 text-brand-rose border border-brand-rose/20">
-                                {product.categoryName || CATEGORY_NAMES[product.category] || product.category}
+                                {getCategoryName(product.category, product.categoryName)}
                               </span>
 
                               {product.newArrival && (
@@ -674,6 +727,12 @@ export default function AdminDashboard() {
         }}
         onSave={handleSaveProduct}
         product={editingProduct}
+      />
+
+      {/* Categories & Occasions Management Modal */}
+      <CatalogOptionsModal
+        isOpen={catalogOptionsOpen}
+        onClose={() => setCatalogOptionsOpen(false)}
       />
 
       {/* Delete Confirmation Modal */}

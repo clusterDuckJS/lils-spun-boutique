@@ -6,12 +6,14 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import { useCatalogOptions } from '../context/CatalogOptionsContext';
 
 export default function MobileMenu({ isOpen, onClose, onOpenSearch }) {
   const { wishlistCount } = useWishlist();
   const { itemCount } = useCart();
   const { isAuthenticated, profile, signOut } = useAuth();
   const { isAdmin } = useAdminAuth();
+  const { categories } = useCatalogOptions();
 
   useEffect(() => {
     if (isOpen) {
@@ -32,22 +34,10 @@ export default function MobileMenu({ isOpen, onClose, onOpenSearch }) {
       href: '/shop',
       badge: 'All'
     },
-    {
-      title: 'Ready Made',
-      href: '/collections/ready-made'
-    },
-    {
-      title: 'Churidar Materials',
-      href: '/collections/churidar-materials'
-    },
-    {
-      title: 'Sarees',
-      href: '/collections/sarees'
-    },
-    {
-      title: 'Kids Wear',
-      href: '/collections/kids-wear'
-    },
+    ...categories.map((cat) => ({
+      title: cat.name,
+      href: `/collections/${cat.slug}`
+    })),
     {
       title: 'New Arrivals',
       href: '/collections/new-arrivals',

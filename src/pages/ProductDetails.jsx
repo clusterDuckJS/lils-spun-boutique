@@ -17,6 +17,7 @@ import {
 import Breadcrumbs from '../components/Breadcrumbs';
 import ImageWithFallback, { resolveAssetUrl } from '../components/ImageWithFallback';
 import ProductGrid from '../components/ProductGrid';
+import ProductReviewsSection from '../components/ProductReviewsSection';
 import { formatINR } from '../data/products';
 import { useProducts } from '../context/ProductContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -42,6 +43,7 @@ export default function ProductDetails() {
   const [validationError, setValidationError] = useState('');
   const [activeTab, setActiveTab] = useState('details');
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [liveReviewSummary, setLiveReviewSummary] = useState(null);
 
   useEffect(() => {
     if (!isSizeGuideOpen) return;
@@ -61,6 +63,7 @@ export default function ProductDetails() {
       setSelectedColour(product.colours ? product.colours[0]?.name : 'Default');
       setQuantity(1);
       setValidationError('');
+      setLiveReviewSummary(null);
     }
   }, [slug, product]);
 
@@ -89,6 +92,15 @@ export default function ProductDetails() {
     : 0;
 
   const relatedProducts = getRelatedProducts(product.id, 4);
+  const displayRating = liveReviewSummary ? liveReviewSummary.rating : product.rating;
+  const displayReviewsCount = liveReviewSummary ? liveReviewSummary.reviewsCount : product.reviewsCount;
+
+  const scrollToReviews = () => {
+    const el = document.getElementById('customer-reviews');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const handleAddToCart = () => {
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
@@ -197,13 +209,24 @@ export default function ProductDetails() {
                 >
                   {product.categoryName}
                 </Link>
-                {product.rating && (
-                  <div className="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <span className="text-xs font-semibold text-brand-navy">{product.rating}</span>
-                    <span className="text-[11px] text-brand-muted">({product.reviewsCount} reviews)</span>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={scrollToReviews}
+                  className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100/80 px-2.5 py-1 rounded-full border border-amber-200/60 transition-colors cursor-pointer"
+                  title="View and write client reviews"
+                >
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  {displayReviewsCount > 0 ? (
+                    <>
+                      <span className="text-xs font-semibold text-brand-navy">{displayRating}</span>
+                      <span className="text-[11px] text-brand-muted">
+                        ({displayReviewsCount} {displayReviewsCount === 1 ? 'review' : 'reviews'})
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[11px] font-medium text-brand-navy">Be the first to review</span>
+                  )}
+                </button>
               </div>
 
               <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-brand-navy leading-tight">
@@ -470,6 +493,12 @@ export default function ProductDetails() {
         </div>
 
       </div>
+
+      {/* SECTION: Client Reviews & Ratings */}
+      <ProductReviewsSection
+        product={product}
+        onSummaryChange={setLiveReviewSummary}
+      />
 
       {/* SECTION: Related Products */}
       {relatedProducts.length > 0 && (

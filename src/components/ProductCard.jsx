@@ -126,7 +126,7 @@ export default function ProductCard({ product, onQuickView }) {
             <span className="uppercase tracking-wider font-medium text-brand-rose line-clamp-1">
               {product.categoryName}
             </span>
-            {product.rating && (
+            {product.rating && product.reviewsCount > 0 && (
               <span className="flex items-center gap-1 text-brand-text/70">
                 <span className="text-amber-500 text-xs">★</span>
                 <span>{product.rating}</span>

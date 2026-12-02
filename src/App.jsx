@@ -7,6 +7,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { CartProvider } from './context/CartContext';
 import { ProductProvider } from './context/ProductContext';
 import { StoreSettingsProvider } from './context/StoreSettingsContext';
+import { CatalogOptionsProvider } from './context/CatalogOptionsContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -141,23 +142,25 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <ProductProvider>
-      <AuthProvider>
-        <AdminAuthProvider>
-          <ToastProvider>
-            <StoreSettingsProvider>
-              <WishlistProvider>
-                <CartProvider>
-                  <HashRouter>
-                    <ScrollToTop />
-                    <AppLayout />
-                  </HashRouter>
-                </CartProvider>
-              </WishlistProvider>
-            </StoreSettingsProvider>
-          </ToastProvider>
-        </AdminAuthProvider>
-      </AuthProvider>
-    </ProductProvider>
+    <CatalogOptionsProvider>
+      <ProductProvider>
+        <AuthProvider>
+          <AdminAuthProvider>
+            <ToastProvider>
+              <StoreSettingsProvider>
+                <WishlistProvider>
+                  <CartProvider>
+                    <HashRouter>
+                      <ScrollToTop />
+                      <AppLayout />
+                    </HashRouter>
+                  </CartProvider>
+                </WishlistProvider>
+              </StoreSettingsProvider>
+            </ToastProvider>
+          </AdminAuthProvider>
+        </AuthProvider>
+      </ProductProvider>
+    </CatalogOptionsProvider>
   );
 }

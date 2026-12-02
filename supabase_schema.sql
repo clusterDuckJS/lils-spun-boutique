@@ -97,6 +97,38 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- 8. PRODUCT REVIEWS TABLE (Client Reviews with Admin Approval)
+CREATE TABLE IF NOT EXISTS public.product_reviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id TEXT NOT NULL,
+    product_name TEXT,
+    user_id UUID,
+    reviewer_name TEXT NOT NULL,
+    reviewer_email TEXT,
+    rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    title TEXT,
+    comment TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    reviewed_by TEXT,
+    reviewed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- 9. CATALOG OPTIONS TABLE (Dynamic Categories & Occasions)
+CREATE TABLE IF NOT EXISTS public.catalog_options (
+    id TEXT PRIMARY KEY,
+    categories JSONB NOT NULL DEFAULT '[]'::jsonb,
+    occasions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_reviews_product_status
+    ON public.product_reviews (product_id, status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_product_reviews_status_created
+    ON public.product_reviews (status, created_at DESC);
+
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
@@ -106,6 +138,60 @@ ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.catalog_options ENABLE ROW LEVEL SECURITY;
+
+-- Catalog Options: Public read, authorized admin email write
+DROP POLICY IF EXISTS "Public can view catalog options" ON public.catalog_options;
+CREATE POLICY "Public can view catalog options" ON public.catalog_options
+    FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Admin can manage catalog options" ON public.catalog_options;
+CREATE POLICY "Admin can manage catalog options" ON public.catalog_options
+    FOR ALL
+    TO authenticated
+    USING (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'))
+    WITH CHECK (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'));
+
+INSERT INTO public.catalog_options (id, categories, occasions)
+VALUES (
+    'default',
+    '[
+        {"id": "ready-made", "name": "Ready Made", "slug": "ready-made"},
+        {"id": "churidar-materials", "name": "Churidar Materials", "slug": "churidar-materials"},
+        {"id": "sarees", "name": "Sarees", "slug": "sarees"},
+        {"id": "kids-wear", "name": "Kids Wear", "slug": "kids-wear"}
+    ]'::jsonb,
+    '["Festive Celebrations", "Wedding Guest", "Everyday Elegance", "Special Occasions"]'::jsonb
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- Product Reviews: Public sees approved only; public submits pending only; admins manage all
+DROP POLICY IF EXISTS "Public can view approved reviews" ON public.product_reviews;
+CREATE POLICY "Public can view approved reviews" ON public.product_reviews
+    FOR SELECT
+    USING (
+        status = 'approved'
+        OR lower(coalesce(auth.jwt() ->> 'email', '')) IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com')
+    );
+
+DROP POLICY IF EXISTS "Public can submit pending reviews" ON public.product_reviews;
+CREATE POLICY "Public can submit pending reviews" ON public.product_reviews
+    FOR INSERT
+    WITH CHECK (
+        status = 'pending'
+        AND rating >= 1
+        AND rating <= 5
+        AND length(trim(reviewer_name)) > 0
+        AND length(trim(comment)) >= 5
+    );
+
+DROP POLICY IF EXISTS "Admin can manage all reviews" ON public.product_reviews;
+CREATE POLICY "Admin can manage all reviews" ON public.product_reviews
+    FOR ALL
+    TO authenticated
+    USING (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'))
+    WITH CHECK (lower(auth.jwt() ->> 'email') IN ('lilsspunboutique@gmail.com', 'sreeadarsh4@gmail.com'));
 
 -- Store Settings: Public read, authorized admin email write
 DROP POLICY IF EXISTS "Public can view store settings" ON public.store_settings;

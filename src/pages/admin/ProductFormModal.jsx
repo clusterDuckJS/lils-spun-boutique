@@ -13,17 +13,13 @@ import {
   Tag,
   Palette,
   FileCheck2,
-  ExternalLink
+  ExternalLink,
+  Plus,
+  Settings2
 } from 'lucide-react';
 import { convertImageToWebP, convertUrlToWebP } from '../../utils/imageUtils';
-import { VALID_CATEGORIES, CATEGORY_NAMES } from '../../services/productService';
-
-const PRESET_OCCASIONS = [
-  'Festive Celebrations',
-  'Wedding Guest',
-  'Everyday Elegance',
-  'Special Occasions'
-];
+import { useCatalogOptions } from '../../context/CatalogOptionsContext';
+import { useToast } from '../../context/ToastContext';
 
 const CATEGORY_SIZE_PRESETS = {
   'ready-made': ['S (36)', 'M (38)', 'L (40)', 'XL (42)', 'XXL (44)'],
@@ -34,15 +30,30 @@ const CATEGORY_SIZE_PRESETS = {
 
 export default function ProductFormModal({ isOpen, onClose, onSave, product = null }) {
   const isEdit = Boolean(product && product.id);
+  const {
+    categories,
+    occasions,
+    getCategoryName,
+    addCategory,
+    deleteCategory,
+    addOccasion,
+    deleteOccasion
+  } = useCatalogOptions();
+  const { showToast } = useToast();
 
   // Form State
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
-  const [category, setCategory] = useState('ready-made');
+  const [category, setCategory] = useState(categories[0]?.slug || 'ready-made');
   const [price, setPrice] = useState('');
   const [originalPrice, setOriginalPrice] = useState('');
   const [fabric, setFabric] = useState('');
-  const [occasion, setOccasion] = useState('Festive Celebrations');
+  const [occasion, setOccasion] = useState(occasions[0] || 'Festive Celebrations');
+  const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
+  const [manageOccasionsOpen, setManageOccasionsOpen] = useState(false);
+  const [newCategoryInput, setNewCategoryInput] = useState('');
+  const [newOccasionInput, setNewOccasionInput] = useState('');
+  const [taxonomyError, setTaxonomyError] = useState('');
   const [description, setDescription] = useState('');
   const [care, setCare] = useState('');
   const [available, setAvailable] = useState(true);
@@ -75,11 +86,11 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
       if (product) {
         setName(product.name || '');
         setSlug(product.slug || '');
-        setCategory(product.category || 'ready-made');
+        setCategory(product.category || categories[0]?.slug || 'ready-made');
         setPrice(product.price != null ? String(product.price) : '');
         setOriginalPrice(product.originalPrice != null ? String(product.originalPrice) : '');
         setFabric(product.fabric || '');
-        setOccasion(product.occasion || 'Festive Celebrations');
+        setOccasion(product.occasion || occasions[0] || 'Festive Celebrations');
         setDescription(product.description || '');
         setCare(product.care || '');
         setAvailable(product.available !== false);
@@ -103,11 +114,11 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
         // Defaults for new product
         setName('');
         setSlug('');
-        setCategory('ready-made');
+        setCategory(categories[0]?.slug || 'ready-made');
         setPrice('');
         setOriginalPrice('');
         setFabric('');
-        setOccasion('Festive Celebrations');
+        setOccasion(occasions[0] || 'Festive Celebrations');
         setDescription('');
         setCare('Dry clean only. Store in a breathable muslin bag.');
         setAvailable(true);
@@ -121,8 +132,13 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
           'Intricate border detailing and royal drape',
           'Soft comfortable breathable inner lining'
         ]);
-        setTags(['Ready Made', 'Bestseller', 'New Arrival']);
+        setTags([categories[0]?.name || 'Ready Made', 'Bestseller', 'New Arrival']);
       }
+      setManageCategoriesOpen(false);
+      setManageOccasionsOpen(false);
+      setNewCategoryInput('');
+      setNewOccasionInput('');
+      setTaxonomyError('');
       setErrorMessage('');
     }
   }, [isOpen, product]);
@@ -146,6 +162,70 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
       setSizes(CATEGORY_SIZE_PRESETS[newCat]);
     }
   };
+
+  const handleQuickAddCategory = async () => {
+    setTaxonomyError('');
+    const res = await addCategory(newCategoryInput);
+    if (!res.success) {
+      setTaxonomyError(res.error);
+      return;
+    }
+    setCategory(res.category.slug);
+    setNewCategoryInput('');
+    showToast(`Category "${res.category.name}" added!`, 'success');
+  };
+
+  const handleQuickDeleteCategory = async (cat) => {
+    setTaxonomyError('');
+    const res = await deleteCategory(cat.slug);
+    if (!res.success) {
+      setTaxonomyError(res.error);
+      return;
+    }
+    if (category === cat.slug && res.categories?.length > 0) {
+      setCategory(res.categories[0].slug);
+    }
+    showToast(`Category "${cat.name}" deleted.`, 'info');
+  };
+
+  const handleQuickAddOccasion = async () => {
+    setTaxonomyError('');
+    const res = await addOccasion(newOccasionInput);
+    if (!res.success) {
+      setTaxonomyError(res.error);
+      return;
+    }
+    setOccasion(res.occasion);
+    setNewOccasionInput('');
+    showToast(`Occasion "${res.occasion}" added!`, 'success');
+  };
+
+  const handleQuickDeleteOccasion = async (occ) => {
+    setTaxonomyError('');
+    const res = await deleteOccasion(occ);
+    if (!res.success) {
+      setTaxonomyError(res.error);
+      return;
+    }
+    if (occasion === occ && res.occasions?.length > 0) {
+      setOccasion(res.occasions[0]);
+    }
+    showToast(`Occasion "${occ}" deleted.`, 'info');
+  };
+
+  const categoryOptionsForSelect = React.useMemo(() => {
+    if (!category || categories.some((c) => c.slug === category)) {
+      return categories;
+    }
+    return [...categories, { id: category, name: getCategoryName(category, product?.categoryName), slug: category }];
+  }, [categories, category, getCategoryName, product?.categoryName]);
+
+  const occasionOptionsForSelect = React.useMemo(() => {
+    if (!occasion || occasions.some((o) => o.toLowerCase() === occasion.toLowerCase())) {
+      return occasions;
+    }
+    return [...occasions, occasion];
+  }, [occasions, occasion]);
 
   /**
    * Handle File Upload & Convert to WebP automatically
@@ -313,7 +393,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
         name: name.trim(),
         slug: slug.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         category,
-        categoryName: CATEGORY_NAMES[category] || category,
+        categoryName: getCategoryName(category, product?.categoryName),
         price: Number(price),
         originalPrice: originalPrice ? Number(originalPrice) : null,
         fabric: fabric.trim(),
@@ -421,17 +501,30 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy mb-1.5">
-                    Category *
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy">
+                      Category *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManageCategoriesOpen((v) => !v);
+                        setTaxonomyError('');
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-rose hover:text-brand-navy transition-colors"
+                    >
+                      <Settings2 className="w-3 h-3" />
+                      <span>{manageCategoriesOpen ? 'Done' : 'Add / Delete'}</span>
+                    </button>
+                  </div>
                   <select
                     value={category}
                     onChange={(e) => handleCategoryChange(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-brand-ivory/30 border border-brand-border rounded-xl text-xs sm:text-sm text-brand-navy focus:outline-none focus:border-brand-rose focus:ring-1 focus:ring-brand-rose"
                   >
-                    {VALID_CATEGORIES.map((catKey) => (
-                      <option key={catKey} value={catKey}>
-                        {CATEGORY_NAMES[catKey]}
+                    {categoryOptionsForSelect.map((cat) => (
+                      <option key={cat.slug} value={cat.slug}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>
@@ -484,15 +577,28 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy mb-1.5">
-                    Occasion
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy">
+                      Occasion
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManageOccasionsOpen((v) => !v);
+                        setTaxonomyError('');
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-rose hover:text-brand-navy transition-colors"
+                    >
+                      <Settings2 className="w-3 h-3" />
+                      <span>{manageOccasionsOpen ? 'Done' : 'Add / Delete'}</span>
+                    </button>
+                  </div>
                   <select
                     value={occasion}
                     onChange={(e) => setOccasion(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-brand-ivory/30 border border-brand-border rounded-xl text-xs sm:text-sm text-brand-navy focus:outline-none focus:border-brand-rose focus:ring-1 focus:ring-brand-rose"
                   >
-                    {PRESET_OCCASIONS.map((occ) => (
+                    {occasionOptionsForSelect.map((occ) => (
                       <option key={occ} value={occ}>
                         {occ}
                       </option>
@@ -500,6 +606,136 @@ export default function ProductFormModal({ isOpen, onClose, onSave, product = nu
                   </select>
                 </div>
               </div>
+
+              {(manageCategoriesOpen || manageOccasionsOpen) && (
+                <div className="p-4 rounded-2xl bg-brand-ivory/60 border border-brand-border space-y-4">
+                  {taxonomyError && (
+                    <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                      {taxonomyError}
+                    </div>
+                  )}
+
+                  {manageCategoriesOpen && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-brand-navy">
+                          Manage Categories ({categories.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setManageCategoriesOpen(false)}
+                          className="text-[11px] text-brand-muted hover:text-brand-navy"
+                        >
+                          Close
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {categories.map((cat) => (
+                          <span
+                            key={cat.slug}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-brand-border text-xs text-brand-navy"
+                          >
+                            <span>{cat.name}</span>
+                            <button
+                              type="button"
+                              disabled={categories.length <= 1}
+                              onClick={() => handleQuickDeleteCategory(cat)}
+                              className="text-brand-muted hover:text-red-600 disabled:opacity-30 disabled:pointer-events-none"
+                              title={categories.length <= 1 ? 'At least 1 category required' : `Delete ${cat.name}`}
+                              aria-label={`Delete category ${cat.name}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={newCategoryInput}
+                          onChange={(e) => setNewCategoryInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleQuickAddCategory();
+                            }
+                          }}
+                          placeholder="Add new category (e.g. Bridal Lehengas)"
+                          className="flex-1 px-3 py-1.5 bg-white border border-brand-border rounded-xl text-xs text-brand-navy focus:outline-none focus:border-brand-rose"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleQuickAddCategory}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-xl text-xs font-semibold transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Category</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {manageOccasionsOpen && (
+                    <div className={`space-y-2.5 ${manageCategoriesOpen ? 'pt-3 border-t border-brand-border/60' : ''}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-brand-navy">
+                          Manage Occasions ({occasions.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setManageOccasionsOpen(false)}
+                          className="text-[11px] text-brand-muted hover:text-brand-navy"
+                        >
+                          Close
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {occasions.map((occ) => (
+                          <span
+                            key={occ}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-brand-border text-xs text-brand-navy"
+                          >
+                            <span>{occ}</span>
+                            <button
+                              type="button"
+                              disabled={occasions.length <= 1}
+                              onClick={() => handleQuickDeleteOccasion(occ)}
+                              className="text-brand-muted hover:text-red-600 disabled:opacity-30 disabled:pointer-events-none"
+                              title={occasions.length <= 1 ? 'At least 1 occasion required' : `Delete ${occ}`}
+                              aria-label={`Delete occasion ${occ}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={newOccasionInput}
+                          onChange={(e) => setNewOccasionInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleQuickAddOccasion();
+                            }
+                          }}
+                          placeholder="Add new occasion (e.g. Haldi & Mehendi)"
+                          className="flex-1 px-3 py-1.5 bg-white border border-brand-border rounded-xl text-xs text-brand-navy focus:outline-none focus:border-brand-rose"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleQuickAddOccasion}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-xl text-xs font-semibold transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Occasion</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs uppercase tracking-wider font-semibold text-brand-navy mb-1.5">

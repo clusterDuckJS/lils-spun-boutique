@@ -9,6 +9,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import { useCatalogOptions } from '../context/CatalogOptionsContext';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -21,6 +22,7 @@ export default function Header() {
   const { itemCount } = useCart();
   const { isAuthenticated, profile, signOut } = useAuth();
   const { isAdmin } = useAdminAuth();
+  const { categories } = useCatalogOptions();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -237,45 +239,18 @@ export default function Header() {
                   All Products
                 </Link>
 
-                {/* Ready Made */}
-                <Link
-                  to="/collections/ready-made"
-                  className={`uppercase tracking-[0.16em] font-medium transition-colors hover:text-brand-rose py-2 whitespace-nowrap ${
-                    location.pathname === '/collections/ready-made' ? 'text-brand-rose font-semibold' : 'text-brand-navy'
-                  }`}
-                >
-                  Ready Made
-                </Link>
-
-                {/* Churidar Materials */}
-                <Link
-                  to="/collections/churidar-materials"
-                  className={`uppercase tracking-[0.16em] font-medium transition-colors hover:text-brand-rose py-2 whitespace-nowrap ${
-                    location.pathname === '/collections/churidar-materials' ? 'text-brand-rose font-semibold' : 'text-brand-navy'
-                  }`}
-                >
-                  Churidar Materials
-                </Link>
-
-                {/* Sarees */}
-                <Link
-                  to="/collections/sarees"
-                  className={`uppercase tracking-[0.16em] font-medium transition-colors hover:text-brand-rose py-2 whitespace-nowrap ${
-                    location.pathname === '/collections/sarees' ? 'text-brand-rose font-semibold' : 'text-brand-navy'
-                  }`}
-                >
-                  Sarees
-                </Link>
-
-                {/* Kids Wear */}
-                <Link
-                  to="/collections/kids-wear"
-                  className={`uppercase tracking-[0.16em] font-medium transition-colors hover:text-brand-rose py-2 whitespace-nowrap ${
-                    location.pathname === '/collections/kids-wear' ? 'text-brand-rose font-semibold' : 'text-brand-navy'
-                  }`}
-                >
-                  Kids Wear
-                </Link>
+                {/* Dynamic Boutique Categories */}
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.slug}
+                    to={`/collections/${cat.slug}`}
+                    className={`uppercase tracking-[0.16em] font-medium transition-colors hover:text-brand-rose py-2 whitespace-nowrap ${
+                      location.pathname === `/collections/${cat.slug}` ? 'text-brand-rose font-semibold' : 'text-brand-navy'
+                    }`}
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
 
                 {/* New Arrivals */}
                 <Link

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { products as localProducts } from '../data/products';
+import { formatCategorySlugFallback } from './catalogOptionsService';
 
 const LOCAL_STORAGE_OVERLAY_KEY = 'lils_spun_admin_custom_products';
 const LOCAL_STORAGE_DELETED_KEY = 'lils_spun_admin_deleted_ids';
@@ -60,7 +61,7 @@ export function normalizeProduct(row) {
     name: row.name || 'Untitled Piece',
     slug: row.slug || String(row.id),
     category: row.category || 'ready-made',
-    categoryName: row.category_name ?? row.categoryName ?? CATEGORY_NAMES[row.category] ?? 'Boutique Collection',
+    categoryName: row.category_name ?? row.categoryName ?? CATEGORY_NAMES[row.category] ?? formatCategorySlugFallback(row.category) ?? 'Boutique Collection',
     price: Number(row.price || 0),
     originalPrice: row.original_price != null ? Number(row.original_price) : (row.originalPrice != null ? Number(row.originalPrice) : null),
     images: sanitizeImages(row.images, row.id).slice(0, 1),
@@ -87,7 +88,7 @@ export function toDatabaseRow(product) {
     name: product.name,
     slug: product.slug,
     category: product.category,
-    category_name: product.categoryName || CATEGORY_NAMES[product.category] || product.category,
+    category_name: product.categoryName || CATEGORY_NAMES[product.category] || formatCategorySlugFallback(product.category) || product.category,
     price: Number(product.price),
     original_price: product.originalPrice != null ? Number(product.originalPrice) : null,
     images: Array.isArray(product.images) ? product.images : [],
@@ -171,16 +172,8 @@ export async function getProducts(forceRefresh = false) {
         .order('name');
 
       if (!error && data && data.length > 0) {
-        // Check if database still contains legacy dummy products (e.g. salwar-suits, kurtas-sets, lehengas)
-        const hasLegacyCategories = data.some(p => !VALID_CATEGORIES.includes(p.category));
-
-        if (!hasLegacyCategories) {
-          // Database is cleanly migrated to the 4 categories!
-          isDatabaseClean = true;
-          productsResult = data.map(normalizeProduct);
-        } else {
-          console.info('Supabase database currently holds legacy categories. Using 8 clean products while migration is ready.');
-        }
+        isDatabaseClean = true;
+        productsResult = data.map(normalizeProduct);
       }
     } catch (err) {
       console.warn('Supabase fetch exception, using clean products:', err);
@@ -233,7 +226,7 @@ export async function createProduct(productData) {
     ...productData,
     id,
     slug,
-    categoryName: CATEGORY_NAMES[productData.category] || productData.categoryName
+    categoryName: productData.categoryName || CATEGORY_NAMES[productData.category] || formatCategorySlugFallback(productData.category)
   });
 
   let savedToDatabase = false;
@@ -284,7 +277,7 @@ export async function updateProduct(id, updates) {
     ...current,
     ...updates,
     id,
-    categoryName: CATEGORY_NAMES[updates.category || current.category] || updates.categoryName || current.categoryName
+    categoryName: updates.categoryName || CATEGORY_NAMES[updates.category || current.category] || current.categoryName || formatCategorySlugFallback(updates.category || current.category)
   });
 
   let savedToDatabase = false;
