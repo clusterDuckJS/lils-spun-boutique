@@ -5,6 +5,18 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
+export const AUTH_REDIRECT_KEY = 'lils_spun_auth_redirect';
+export const AUTH_PROVIDER_KEY = 'lils_spun_auth_provider';
+
+export function sanitizeRedirectPath(path, fallback = '/account') {
+  if (typeof path !== 'string') return fallback;
+  const trimmed = path.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 /**
  * Normalizes root-level Supabase auth redirects (e.g. /#access_token=... or /?code=...)
  * into HashRouter's /#/auth/callback route before Supabase or React Router initializes.

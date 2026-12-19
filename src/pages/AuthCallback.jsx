@@ -1,18 +1,52 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Loader2, ArrowRight, Sparkles } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  AUTH_REDIRECT_KEY,
+  AUTH_PROVIDER_KEY,
+  sanitizeRedirectPath
+} from '../lib/supabase';
 import { useToast } from '../context/ToastContext';
 import Breadcrumbs from '../components/Breadcrumbs';
 
-function formatAuthError(errorCode, errorDescription) {
+function consumePendingAuthState() {
+  try {
+    const redirect = sessionStorage.getItem(AUTH_REDIRECT_KEY);
+    const provider = sessionStorage.getItem(AUTH_PROVIDER_KEY);
+    sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+    sessionStorage.removeItem(AUTH_PROVIDER_KEY);
+    return {
+      redirectPath: sanitizeRedirectPath(redirect, '/account'),
+      provider: provider || ''
+    };
+  } catch {
+    return { redirectPath: '/account', provider: '' };
+  }
+}
+
+function formatAuthError({ error, errorCode, errorDescription, isOAuth }) {
+  if (error === 'access_denied') {
+    return 'Google sign-in was cancelled. You can try again whenever you are ready.';
+  }
   if (errorCode === 'otp_expired') {
     return 'This confirmation link has expired or has already been used. If you already confirmed your email, please sign in below.';
   }
   if (errorDescription) {
     return errorDescription.replace(/\+/g, ' ');
   }
+  if (isOAuth) {
+    return 'We could not complete your Google sign-in. Please try again.';
+  }
   return 'We could not verify your email link. It may have expired or already been used.';
+}
+
+function getDestinationLabel(path) {
+  if (path.startsWith('/admin')) return 'Go to Admin Console';
+  if (path.startsWith('/checkout')) return 'Continue to Checkout';
+  if (path === '/account') return 'Go to My Account';
+  return 'Continue';
 }
 
 export default function AuthCallback() {
@@ -22,23 +56,53 @@ export default function AuthCallback() {
   const handledRef = useRef(false);
 
   const [status, setStatus] = useState('verifying'); // 'verifying' | 'success' | 'error'
-  const [authType, setAuthType] = useState('signup');
+  const [authType, setAuthType] = useState('signup'); // 'signup' | 'recovery' | 'oauth'
+  const [redirectTarget, setRedirectTarget] = useState('/account');
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (handledRef.current) return;
     handledRef.current = true;
 
-    let redirectTimer;
-
     async function handleCallback() {
+      const pending = consumePendingAuthState();
+      const rawType = searchParams.get('type');
       const error = searchParams.get('error');
       const errorCode = searchParams.get('error_code');
       const errorDescription = searchParams.get('error_description');
+      const accessToken = searchParams.get('access_token');
+      const refreshToken = searchParams.get('refresh_token');
+      const providerToken = searchParams.get('provider_token');
+      const code = searchParams.get('code');
+      const tokenHash = searchParams.get('token_hash');
+
+      const inferredOAuth =
+        !rawType &&
+        (pending.provider === 'google' ||
+          Boolean(providerToken) ||
+          Boolean(accessToken) ||
+          Boolean(code));
+
+      if (inferredOAuth) {
+        setAuthType('oauth');
+      } else if (rawType) {
+        setAuthType(rawType);
+      }
 
       if (error || errorCode || errorDescription) {
+        const isOAuthError = pending.provider === 'google' || !rawType;
+        if (isOAuthError) {
+          setAuthType('oauth');
+        }
         setStatus('error');
-        setErrorMessage(formatAuthError(errorCode, errorDescription));
+        setErrorMessage(
+          formatAuthError({
+            error,
+            errorCode,
+            errorDescription,
+            isOAuth: isOAuthError
+          })
+        );
         window.history.replaceState(null, '', '/#/auth/callback');
         return;
       }
@@ -49,13 +113,7 @@ export default function AuthCallback() {
         return;
       }
 
-      const accessToken = searchParams.get('access_token');
-      const refreshToken = searchParams.get('refresh_token');
-      const code = searchParams.get('code');
-      const tokenHash = searchParams.get('token_hash');
-      const type = searchParams.get('type') || 'signup';
-
-      setAuthType(type);
+      const otpType = rawType || 'signup';
 
       try {
         let sessionResult = null;
@@ -67,10 +125,10 @@ export default function AuthCallback() {
           });
           if (sessionErr) throw sessionErr;
           sessionResult = data?.session;
-        } else if (tokenHash && type) {
+        } else if (tokenHash && otpType) {
           const { data, error: otpErr } = await supabase.auth.verifyOtp({
             token_hash: tokenHash,
-            type
+            type: otpType
           });
           if (otpErr) throw otpErr;
           sessionResult = data?.session;
@@ -88,45 +146,73 @@ export default function AuthCallback() {
 
         if (!sessionResult) {
           setStatus('error');
-          setErrorMessage('Verification link is invalid or has expired. Please sign in or request a new confirmation email.');
+          setErrorMessage(
+            inferredOAuth
+              ? 'Sign-in could not be completed. Please try again.'
+              : 'Verification link is invalid or has expired. Please sign in or request a new confirmation email.'
+          );
           return;
         }
 
+        const isRecovery = rawType === 'recovery';
+        const isGoogleSession =
+          !rawType &&
+          (pending.provider === 'google' ||
+            Boolean(providerToken) ||
+            sessionResult?.user?.app_metadata?.provider === 'google');
+
+        const resolvedType = isRecovery ? 'recovery' : isGoogleSession ? 'oauth' : otpType;
+        setAuthType(resolvedType);
+
+        const destination = isRecovery ? '/account?tab=security' : pending.redirectPath;
+        setRedirectTarget(destination);
         setStatus('success');
 
-        const isRecovery = type === 'recovery';
         addToast({
-          title: isRecovery ? 'Identity Verified' : 'Email Confirmed',
+          title: isRecovery ? 'Identity Verified' : isGoogleSession ? 'Signed In' : 'Email Confirmed',
           message: isRecovery
             ? 'Please enter your new password in Security settings.'
-            : 'Welcome to Lils Spun Boutique! Your account is now active.',
+            : isGoogleSession
+              ? 'Welcome to Lils Spun Boutique!'
+              : 'Welcome to Lils Spun Boutique! Your account is now active.',
           type: 'info'
         });
-
-        const destination = isRecovery ? '/account?tab=security' : '/account';
-        redirectTimer = setTimeout(() => {
-          navigate(destination, { replace: true });
-        }, 1800);
       } catch (err) {
         window.history.replaceState(null, '', '/#/auth/callback');
         setStatus('error');
-        setErrorMessage(err?.message || 'Unable to verify your email link. Please try signing in.');
+        setErrorMessage(
+          err?.message ||
+            (inferredOAuth
+              ? 'Unable to complete sign-in. Please try again.'
+              : 'Unable to verify your email link. Please try signing in.')
+        );
       }
     }
 
     handleCallback();
+  }, [searchParams, addToast]);
 
-    return () => {
-      if (redirectTimer) clearTimeout(redirectTimer);
-    };
-  }, [searchParams, navigate, addToast]);
+  useEffect(() => {
+    if (status !== 'success') return;
+    const delay = authType === 'oauth' ? 700 : 1800;
+    const redirectTimer = setTimeout(() => {
+      navigate(redirectTarget, { replace: true });
+    }, delay);
+    return () => clearTimeout(redirectTimer);
+  }, [status, authType, redirectTarget, navigate]);
 
   const isRecovery = authType === 'recovery';
+  const isOAuth = authType === 'oauth';
 
   return (
     <div className="min-h-screen bg-brand-ivory pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Account Verification' }]} />
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: isOAuth ? 'Sign In' : 'Account Verification' }
+          ]}
+        />
       </div>
 
       <div className="max-w-md mx-auto px-4 sm:px-6 mt-8">
@@ -137,10 +223,12 @@ export default function AuthCallback() {
                 <Loader2 className="w-8 h-8 animate-spin text-brand-rose" />
               </div>
               <h1 className="font-serif text-3xl text-brand-navy font-medium mb-2">
-                Confirming Your Email
+                {isOAuth ? 'Completing Sign In' : 'Confirming Your Email'}
               </h1>
               <p className="text-xs text-brand-muted leading-relaxed">
-                Please wait a moment while we verify your Lils Spun Boutique account...
+                {isOAuth
+                  ? 'Please wait a moment while we connect your Lils Spun Boutique session...'
+                  : 'Please wait a moment while we verify your Lils Spun Boutique account...'}
               </p>
             </>
           )}
@@ -155,19 +243,21 @@ export default function AuthCallback() {
                 <span>Lils Spun Boutique</span>
               </div>
               <h1 className="font-serif text-3xl text-brand-navy font-medium mb-3">
-                {isRecovery ? 'Identity Verified' : 'Email Confirmed'}
+                {isRecovery ? 'Identity Verified' : isOAuth ? 'Signed In' : 'Email Confirmed'}
               </h1>
               <p className="text-xs text-brand-muted leading-relaxed mb-6">
                 {isRecovery
                   ? 'Your recovery link has been verified. Redirecting you to set a new password...'
-                  : 'Thank you for verifying your email address. Your Lils Spun Boutique patron account is now active.'}
+                  : isOAuth
+                    ? 'You are signed in with Google. Redirecting you to Lils Spun Boutique...'
+                    : 'Thank you for verifying your email address. Your Lils Spun Boutique patron account is now active.'}
               </p>
               <div className="space-y-3">
                 <Link
-                  to={isRecovery ? '/account?tab=security' : '/account'}
+                  to={redirectTarget}
                   className="w-full py-3 px-4 bg-brand-navy text-brand-champagne hover:bg-brand-navy-light rounded-xl font-medium text-xs uppercase tracking-luxury transition-all inline-flex items-center justify-center gap-2"
                 >
-                  <span>{isRecovery ? 'Update Password' : 'Go to My Account'}</span>
+                  <span>{isRecovery ? 'Update Password' : getDestinationLabel(redirectTarget)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 {!isRecovery && (
@@ -188,7 +278,7 @@ export default function AuthCallback() {
                 <AlertCircle className="w-8 h-8" />
               </div>
               <h1 className="font-serif text-3xl text-brand-navy font-medium mb-3">
-                Verification Issue
+                {isOAuth ? 'Sign-In Issue' : 'Verification Issue'}
               </h1>
               <p className="text-xs text-brand-muted leading-relaxed mb-6">
                 {errorMessage}

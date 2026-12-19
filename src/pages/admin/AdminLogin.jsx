@@ -2,17 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { useAuth } from '../../context/AuthContext';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAdmin, loginAdmin } = useAdminAuth();
+  const { isAuthenticated, user, signInWithGoogle, signOut } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const destination = location.state?.from?.pathname || '/admin';
 
@@ -38,6 +42,16 @@ export default function AdminLogin() {
       setError(err.message || 'An unexpected login error occurred.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError('');
+    setIsGoogleLoading(true);
+    const res = await signInWithGoogle(destination);
+    if (!res.success) {
+      setIsGoogleLoading(false);
+      setError(res.error || 'Unable to sign in with Google. Please try again.');
     }
   };
 
@@ -77,6 +91,24 @@ export default function AdminLogin() {
               Sign in with your authorized administrator email to manage catalogue listings, orders, and shipping rates.
             </p>
           </div>
+
+          {!error && isAuthenticated && !isAdmin && user?.email && (
+            <div
+              role="alert"
+              className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-800 leading-relaxed space-y-2"
+            >
+              <p>
+                Signed in as <strong className="font-semibold">{user.email}</strong>, which is not authorized for administrator access. Please sign in with an authorized administrator email.
+              </p>
+              <button
+                type="button"
+                onClick={signOut}
+                className="text-[11px] font-semibold text-amber-900 underline underline-offset-2 hover:text-brand-navy cursor-pointer"
+              >
+                Sign out current account
+              </button>
+            </div>
+          )}
 
           {error && (
             <div
@@ -157,13 +189,27 @@ export default function AdminLogin() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isGoogleLoading}
               className="w-full py-3.5 px-6 bg-brand-navy hover:bg-brand-navy-light text-brand-champagne rounded-xl text-xs uppercase tracking-luxury font-semibold shadow-md transition-all hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>{isSubmitting ? 'Signing In...' : 'Enter Admin Console'}</span>
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="flex-1 h-px bg-brand-border/70" aria-hidden="true" />
+            <span className="text-[11px] uppercase tracking-wider text-brand-muted">or</span>
+            <div className="flex-1 h-px bg-brand-border/70" aria-hidden="true" />
+          </div>
+
+          <GoogleSignInButton
+            onClick={handleGoogleLogin}
+            isLoading={isGoogleLoading}
+            disabled={isSubmitting}
+            label="Sign in with Google"
+            className="py-3"
+          />
         </div>
 
         <p className="text-center text-[11px] text-brand-muted mt-6 font-light">

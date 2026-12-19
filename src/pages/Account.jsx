@@ -48,9 +48,15 @@ export default function Account() {
 
   // Selected order for detailed modal view
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [avatarError, setAvatarError] = useState(false);
+
+  const isGoogleAccount =
+    user?.app_metadata?.provider === 'google' ||
+    user?.identities?.some((identity) => identity.provider === 'google');
 
   // Sync profile data to form
   useEffect(() => {
+    setAvatarError(false);
     if (profile) {
       setProfileForm({
         fullName: profile.fullName || '',
@@ -179,8 +185,18 @@ export default function Account() {
         <div className="bg-white rounded-2xl border border-brand-border/80 shadow-soft p-6 sm:p-8 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-brand-blush/30 border-2 border-brand-champagne/40 flex items-center justify-center text-brand-navy font-serif text-2xl font-semibold shadow-inner">
-                {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : 'P'}
+              <div className="w-16 h-16 rounded-full bg-brand-blush/30 border-2 border-brand-champagne/40 flex items-center justify-center text-brand-navy font-serif text-2xl font-semibold shadow-inner overflow-hidden shrink-0">
+                {profile?.avatarUrl && !avatarError ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile?.fullName || 'Account avatar'}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : 'P'
+                )}
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -828,7 +844,9 @@ export default function Account() {
                 <div className="mt-8 pt-6 border-t border-brand-border/60 text-xs text-brand-muted">
                   <p className="font-medium text-brand-navy mb-1">Session Information</p>
                   <p className="text-[11px]">
-                    Signed in with Supabase Auth session. For security, sessions refresh automatically with token encryption.
+                    {isGoogleAccount
+                      ? 'Signed in with Google via Supabase Auth. You can also set a password above if you would like to sign in with email and password.'
+                      : 'Signed in with Supabase Auth session. For security, sessions refresh automatically with token encryption.'}
                   </p>
                 </div>
               </div>

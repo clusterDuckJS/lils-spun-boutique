@@ -1,5 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  AUTH_REDIRECT_KEY,
+  AUTH_PROVIDER_KEY,
+  sanitizeRedirectPath
+} from '../lib/supabase';
 
 const AuthContext = createContext(null);
 const DEMO_USER_KEY = 'lils_spun_demo_user';
@@ -23,7 +29,7 @@ export function AuthProvider({ children }) {
       city: meta.city || '',
       state: meta.state || '',
       pincode: meta.pincode || '',
-      avatarUrl: meta.avatar_url || '',
+      avatarUrl: meta.avatar_url || meta.picture || '',
       createdAt: authUser.created_at
     };
   };
@@ -220,6 +226,60 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // 2b. Sign In with Google (OAuth)
+  const signInWithGoogle = useCallback(async (redirectPath = '/account') => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        success: false,
+        error: 'Google sign-in requires Supabase authentication to be configured.'
+      };
+    }
+
+    const safeRedirect = sanitizeRedirectPath(redirectPath);
+
+    try {
+      try {
+        sessionStorage.setItem(AUTH_REDIRECT_KEY, safeRedirect);
+        sessionStorage.setItem(AUTH_PROVIDER_KEY, 'google');
+      } catch {
+        // Ignore storage restrictions (e.g. private browsing) and fall back to /account
+      }
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: getAuthCallbackUrl(),
+          queryParams: {
+            prompt: 'select_account'
+          }
+        }
+      });
+
+      if (error) {
+        try {
+          sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+          sessionStorage.removeItem(AUTH_PROVIDER_KEY);
+        } catch {
+          // Ignore storage cleanup errors
+        }
+        return { success: false, error: error.message };
+      }
+
+      return { success: true, url: data?.url };
+    } catch (err) {
+      try {
+        sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+        sessionStorage.removeItem(AUTH_PROVIDER_KEY);
+      } catch {
+        // Ignore storage cleanup errors
+      }
+      return {
+        success: false,
+        error: err.message || 'Unable to connect to Google sign-in. Please try again.'
+      };
+    }
+  }, []);
+
   // 3. Demo Quick Sign In
   const signInDemo = useCallback((role = 'customer') => {
     const demoUser = {
@@ -349,6 +409,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(user),
     signUp,
     signIn,
+    signInWithGoogle,
     signInDemo,
     signOut,
     resetPassword,

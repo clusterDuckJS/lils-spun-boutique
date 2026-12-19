@@ -4,9 +4,10 @@ import { Eye, EyeOff, Lock, Mail, ArrowRight, Sparkles, CheckCircle2, AlertCircl
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Breadcrumbs from '../components/Breadcrumbs';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 export default function Login() {
-  const { signIn, isAuthenticated } = useAuth();
+  const { signIn, signInWithGoogle, isAuthenticated } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -18,6 +19,7 @@ export default function Login() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   // If already logged in, redirect
@@ -57,6 +59,18 @@ export default function Login() {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setErrorMessage('');
+    setIsGoogleLoading(true);
+
+    const result = await signInWithGoogle(redirectPath);
+
+    if (!result.success) {
+      setIsGoogleLoading(false);
+      setErrorMessage(result.error || 'Unable to sign in with Google. Please try again.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-brand-ivory pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
@@ -87,6 +101,21 @@ export default function Login() {
               <p>{errorMessage}</p>
             </div>
           )}
+
+          {/* Google OAuth Sign In */}
+          <GoogleSignInButton
+            onClick={handleGoogleSignIn}
+            isLoading={isGoogleLoading}
+            disabled={isLoading}
+          />
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="flex-1 h-px bg-brand-border/70" aria-hidden="true" />
+            <span className="text-[11px] uppercase tracking-wider text-brand-muted">
+              or continue with email
+            </span>
+            <div className="flex-1 h-px bg-brand-border/70" aria-hidden="true" />
+          </div>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -142,7 +171,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               className="w-full py-3 px-4 bg-brand-navy text-brand-champagne hover:bg-brand-navy-light rounded-xl font-medium text-xs uppercase tracking-luxury transition-all flex items-center justify-center gap-2 shadow-soft disabled:opacity-50"
             >
               {isLoading ? (
