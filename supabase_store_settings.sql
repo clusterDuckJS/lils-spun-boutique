@@ -8,8 +8,12 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
     id TEXT PRIMARY KEY,
     flat_shipping_rate NUMERIC NOT NULL DEFAULT 100,
     free_shipping_threshold NUMERIC NOT NULL DEFAULT 3000,
+    hero_image_url TEXT,
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+ALTER TABLE public.store_settings
+    ADD COLUMN IF NOT EXISTS hero_image_url TEXT;
 
 ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
 

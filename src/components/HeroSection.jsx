@@ -2,8 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Award, ShieldCheck, Feather } from 'lucide-react';
 import ImageWithFallback from './ImageWithFallback';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { DEFAULT_HERO_IMAGE_URL } from '../services/settingsService';
 
 export default function HeroSection() {
+  const { resolvedHeroImageUrl } = useStoreSettings();
+
   return (
     <section className="relative overflow-hidden bg-brand-ivory border-b border-brand-border/40">
       {/* Hero container */}
@@ -79,10 +83,14 @@ export default function HeroSection() {
               {/* Main Campaign Editorial Photography */}
               <div className="relative rounded-2xl overflow-hidden shadow-elevated border-4 border-white aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4]">
                 <ImageWithFallback
-                  src="/images/products/rose-pink-kanjivaram-saree.jpg"
+                  src={resolvedHeroImageUrl}
                   alt="Lils Spun Boutique Festive Silk Collection"
+                  fallbackSrc={DEFAULT_HERO_IMAGE_URL}
                   aspectRatio="aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4]"
                   className="w-full h-full object-cover object-top"
+                  imgClassName="object-top"
+                  loading="eager"
+                  fetchpriority="high"
                 />
 
                 {/* Subtle soft gradient scrim on bottom for readability if needed */}

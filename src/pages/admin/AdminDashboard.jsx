@@ -18,7 +18,8 @@ import {
   Truck,
   Users,
   MessageSquareHeart,
-  Settings2
+  Settings2,
+  Image as ImageIcon
 } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 import { useCatalogOptions } from '../../context/CatalogOptionsContext';
@@ -30,6 +31,7 @@ import { getAllReviewsForAdmin } from '../../services/reviewService';
 import ProductFormModal from './ProductFormModal';
 import OrdersManagement from './OrdersManagement';
 import ShippingSettings from './ShippingSettings';
+import HeroImageSettings from './HeroImageSettings';
 import UsersManagement from './UsersManagement';
 import ReviewsManagement from './ReviewsManagement';
 import CatalogOptionsModal from './CatalogOptionsModal';
@@ -37,7 +39,7 @@ import CatalogOptionsModal from './CatalogOptionsModal';
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'reviews' | 'users' | 'shipping'
+  const activeTab = searchParams.get('tab') || 'products'; // 'products' | 'orders' | 'reviews' | 'users' | 'shipping' | 'hero'
 
   const { products, loading, addProduct, editProduct, removeProduct, refreshProducts } = useProducts();
   const { categories, getCategoryName } = useCatalogOptions();
@@ -335,6 +337,19 @@ export default function AdminDashboard() {
               <span>Shipping Rates</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setSearchParams({ tab: 'hero' })}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'hero'
+                  ? 'bg-brand-navy text-brand-champagne shadow-md ring-2 ring-brand-navy/10'
+                  : 'bg-white border border-brand-border text-brand-navy hover:bg-brand-ivory'
+              }`}
+            >
+              <ImageIcon className="w-4 h-4" />
+              <span>Hero Image</span>
+            </button>
+
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -369,6 +384,11 @@ export default function AdminDashboard() {
         {/* TAB 3: SHIPPING RATE SETTINGS */}
         {activeTab === 'shipping' && (
           <ShippingSettings />
+        )}
+
+        {/* TAB 4: HERO IMAGE SETTINGS */}
+        {activeTab === 'hero' && (
+          <HeroImageSettings />
         )}
 
         {/* TAB 2: PRODUCTS CATALOGUE MANAGEMENT */}
